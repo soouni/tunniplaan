@@ -16,3 +16,10 @@ export function preview(data, cls) {
     return l ? {subject:l.subject,teachers:[...l.teachers],colors:l.teachers.map(n=>colors.get(n)||null)} : null;
   }));
 }
+
+export function effectiveSnapshot(data,label,effectiveFrom,now=new Date().toISOString()){
+ if(typeof effectiveFrom!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(effectiveFrom))throw Error('Määra kehtivuse alguskuupäev.');
+ const d=new Date(effectiveFrom+'T00:00:00Z');
+ if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==effectiveFrom)throw Error('Vigane kehtivuse alguskuupäev.');
+ return {...snapshot(data,label,now),effectiveFrom};
+}
