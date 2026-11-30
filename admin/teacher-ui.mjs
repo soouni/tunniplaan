@@ -2,6 +2,7 @@ import {catalog,renameSubject} from './catalog.mjs';
 import {updateTeacher,removeTeacher,teacherKey} from './teachers.mjs';
 import {inspectLessons,editLesson,removeLesson} from './lesson-model.mjs';
 import {snapshot,restore,preview} from './versions.mjs';
+import {prepareImport} from './import-model.mjs';
 const versions=[];
 const $=id=>document.getElementById(id);
 let state=null,editing=null;
@@ -99,4 +100,7 @@ function renderPreview(){
 $('version-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{versions.push(snapshot(state,$('version-name').value));$('version-name').value='';$('preview-version').value='';renderVersions();$('preview-version').value=String(versions.length-1);renderPreview();$('version-status').textContent='Versioon salvestatud lehe mällu.';}catch(e){$('version-status').textContent=e.message;}};
 $('preview-form').onsubmit=e=>e.preventDefault();
 for(const id of ['preview-version','preview-class'])$(id).onchange=()=>{if(state)renderPreview();};
+let pendingImport=null,importSerial=0;
+$('import-file').onchange=async()=>{const serial=++importSerial;pendingImport=null;$('import-apply').disabled=true;const file=$('import-file').files[0];if(!file||!state)return;try{if(file.size>1000000)throw Error('Fail on liiga suur.');const raw=JSON.parse(await file.text());if(serial!==importSerial)return;const result=prepareImport(state,raw);pendingImport=raw;$('import-status').textContent=result.data.lessons.length+' tunnilahtrit; '+result.issues.length+' kontrollimärkust. Praegune mustand: '+state.lessons.length+' tunnilahtrit.';$('import-apply').disabled=false;}catch(e){if(serial===importSerial)$('import-status').textContent=e.message;}};
+$('import-apply').onclick=()=>{if(!pendingImport||!state)return;try{const result=prepareImport(state,pendingImport);if(!confirm('Asenda kõik mustandi tunnid?'))return;state=result.data;pendingImport=null;$('import-apply').disabled=true;$('import-file').value='';resetLesson();render();$('import-status').textContent='Import tehtud ainult mustandisse.';}catch(e){$('import-status').textContent=e.message;}};
 try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=await response.json();initLessons();$('version-form').querySelector('[type=submit]').disabled=false;render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
