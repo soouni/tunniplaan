@@ -1,0 +1,3094 @@
+{
+  "title": "Detsembri tunniplaan 2026",
+  "sourceName": "tunniplaan_detst26.pdf",
+  "extraNote": "Teisipäeviti 15.00–18.00: avatud võimla · õpetaja Riina Linaste.",
+  "teachers": [
+    {
+      "name": "Milvi Kull",
+      "color": "#FF6600"
+    },
+    {
+      "name": "Vilja Vister",
+      "color": "#92D050"
+    },
+    {
+      "name": "Inga Tiirats",
+      "color": "#FF00FF"
+    },
+    {
+      "name": "Riina Linaste",
+      "color": "#F4A9CA"
+    },
+    {
+      "name": "Liina Tõnts",
+      "color": "#CCFF66"
+    },
+    {
+      "name": "Merli Sõstra",
+      "color": "#FFFF00"
+    },
+    {
+      "name": "Andres Savi",
+      "color": "#F8CBAD"
+    },
+    {
+      "name": "Anneli Merila",
+      "color": "#00B0E9"
+    },
+    {
+      "name": "Made Kotkas",
+      "color": "#66FF99"
+    },
+    {
+      "name": "Rain Arst",
+      "color": "#FFE699"
+    },
+    {
+      "name": "Anne Gomaa",
+      "color": "#BDD7EE"
+    },
+    {
+      "name": "Ave Visor",
+      "color": "#006400"
+    },
+    {
+      "name": "Endel Purju",
+      "color": "#6600CC"
+    },
+    {
+      "name": "Jelena Hein",
+      "color": "#1F4E79"
+    },
+    {
+      "name": "Merle Hüva",
+      "color": "#FF0000"
+    },
+    {
+      "name": "Marita Jeršova",
+      "color": "#C00000"
+    },
+    {
+      "name": "Kristi Tupits",
+      "color": "#FFC000"
+    },
+    {
+      "name": "Annika Allese",
+      "color": "#FF8080"
+    },
+    {
+      "name": "Leeve Lepla",
+      "color": "#9999FF"
+    },
+    {
+      "name": "Raul Viitmaa",
+      "color": "#808080"
+    }
+  ],
+  "classes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lessons": [
+    {
+      "day": 1,
+      "period": 1,
+      "class": 1,
+      "subject": "Mulgi folklooriõpetus",
+      "teachers": [
+        "Anne Gomaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 2,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 3,
+      "subject": "Klassijuhatajatund",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 4,
+      "subject": "Klassijuhatajatund",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 5,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 6,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 7,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 8,
+      "subject": "Füüsika",
+      "teachers": [
+        "Jelena Hein"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 1,
+      "class": 9,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 1,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 2,
+      "subject": "Mulgi folklooriõpetus",
+      "teachers": [
+        "Anne Gomaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 3,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 4,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 5,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 6,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 7,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 8,
+      "subject": "Füüsika",
+      "teachers": [
+        "Jelena Hein"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 2,
+      "class": 9,
+      "subject": "Geograafia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 1,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 2,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 3,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 4,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 5,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 6,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 7,
+      "subject": "Geograafia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 8,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 3,
+      "class": 9,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 1,
+      "subject": "Kunst",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 2,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 3,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 4,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 5,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 6,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 7,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 8,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 4,
+      "class": 9,
+      "subject": "Geograafia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 1,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 2,
+      "subject": "Kunst",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 3,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 4,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 5,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 6,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 7,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 8,
+      "subject": "Geograafia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 5,
+      "class": 9,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 6,
+      "class": 2,
+      "subject": "Rahvatants · Milvi Kull",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 6,
+      "class": 3,
+      "subject": "Rahvatants · Milvi Kull",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 6,
+      "class": 4,
+      "subject": "Rahvatants · Milvi Kull",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 6,
+      "class": 6,
+      "subject": "Ettevõtlus",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 6,
+      "class": 7,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 6,
+      "class": 8,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 6,
+      "class": 9,
+      "subject": "Bioloogia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 1,
+      "subject": "Palliring · Raul Viitmaa",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 2,
+      "subject": "Palliring · Raul Viitmaa",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 3,
+      "subject": "Palliring · Raul Viitmaa",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 4,
+      "subject": "Palliring · Raul Viitmaa",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 5,
+      "subject": "Palliring · Raul Viitmaa",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 6,
+      "subject": "Inimeseõpetus",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 7,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 8,
+      "subject": "Geograafia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 1,
+      "period": 7,
+      "class": 9,
+      "subject": "Ühiskonnaõpetus",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 1,
+      "subject": "Eesti keel / Log",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 2,
+      "subject": "Eesti keel / Log",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 3,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 4,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 5,
+      "subject": "Kunst",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 6,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 7,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 8,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 1,
+      "class": 9,
+      "subject": "Füüsika",
+      "teachers": [
+        "Jelena Hein"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 1,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 2,
+      "subject": "Eesti keel / Log",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 3,
+      "subject": "Eesti keel / Log",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 4,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 5,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Merle Hüva"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 6,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 7,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 8,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 2,
+      "class": 9,
+      "subject": "Kunst",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 1,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 2,
+      "subject": "Liikumisõpetus · ujumine",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 3,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 4,
+      "subject": "Eesti keel / Log",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 5,
+      "subject": "Klassijuhatajatund",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 6,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 7,
+      "subject": "Kunst",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 8,
+      "subject": "Bioloogia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 3,
+      "class": 9,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 1,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 3,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 4,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 5,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 6,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 7,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 8,
+      "subject": "Bioloogia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 4,
+      "class": 9,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 1,
+      "subject": "Rahvatants · Milvi Kull",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 2,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 3,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 4,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 5,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 6,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 7,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 8,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 5,
+      "class": 9,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 1,
+      "subject": "Loodusring · Inga Tiirats",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 2,
+      "subject": "Loodusring · Inga Tiirats",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 3,
+      "subject": "Loodusring · Inga Tiirats",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 4,
+      "subject": "Loodusring · Inga Tiirats",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 5,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Merle Hüva"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 6,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 7,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 8,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 6,
+      "class": 9,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 7,
+      "class": 8,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 2,
+      "period": 7,
+      "class": 9,
+      "subject": "Karjääriõpetus",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 1,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 2,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 3,
+      "subject": "Mulgi folklooriõpetus",
+      "teachers": [
+        "Anne Gomaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 4,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 5,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 6,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 7,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 8,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 1,
+      "class": 9,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 1,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 2,
+      "subject": "Inimeseõpetus",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 3,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 4,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 5,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 6,
+      "subject": "Muusika",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 7,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 8,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 2,
+      "class": 9,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 1,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 2,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 3,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 4,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 5,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 6,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 7,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 8,
+      "subject": "Muusika",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 3,
+      "class": 9,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 1,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 2,
+      "subject": "Tööõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 3,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 4,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 5,
+      "subject": "Muusika",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 6,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 7,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 8,
+      "subject": "Keemia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 4,
+      "class": 9,
+      "subject": "Ühiskonnaõpetus",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 2,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 3,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 4,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 5,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 6,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 7,
+      "subject": "Usundiõpetus",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 8,
+      "subject": "Keemia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 5,
+      "class": 9,
+      "subject": "Muusika",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 1,
+      "subject": "Kunstiring · Andres Savi",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 2,
+      "subject": "Kunstiring · Andres Savi",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 3,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 4,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 5,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Merle Hüva"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 6,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 7,
+      "subject": "Muusika",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 8,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 6,
+      "class": 9,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 1,
+      "subject": "Puutöö · Andres Savi / Kodutütred, Noorkotkad · Maris Pajumägi",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Maris Pajumägi"
+      ]
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 2,
+      "subject": "Puutöö · Andres Savi / Kodutütred, Noorkotkad · Maris Pajumägi",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Maris Pajumägi"
+      ]
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 3,
+      "subject": "Puutöö · Andres Savi / Kodutütred, Noorkotkad · Maris Pajumägi",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Maris Pajumägi"
+      ]
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 4,
+      "subject": "Puutöö · Andres Savi / Kodutütred, Noorkotkad · Maris Pajumägi",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Maris Pajumägi"
+      ]
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 5,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Raul Viitmaa"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 6,
+      "subject": "Kodutütred, Noorkotkad · Maris Pajumägi",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Maris Pajumägi"
+      ]
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 7,
+      "subject": "Kodutütred, Noorkotkad · Maris Pajumägi",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Maris Pajumägi"
+      ]
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 8,
+      "subject": "Kodutütred, Noorkotkad · Maris Pajumägi",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Maris Pajumägi"
+      ]
+    },
+    {
+      "day": 3,
+      "period": 7,
+      "class": 9,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 8,
+      "class": 6,
+      "subject": "Lauluring · Endel Purju",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 8,
+      "class": 7,
+      "subject": "Lauluring · Endel Purju",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 8,
+      "class": 8,
+      "subject": "Lauluring · Endel Purju",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 3,
+      "period": 8,
+      "class": 9,
+      "subject": "Lauluring · Endel Purju",
+      "teachers": [
+        "Endel Purju"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 1,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 2,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 3,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 4,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 5,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 6,
+      "subject": "Kunst",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 7,
+      "subject": "Bioloogia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 8,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 1,
+      "class": 9,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 1,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 2,
+      "subject": "Tööõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 3,
+      "subject": "Tööõpetus",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 4,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 5,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 6,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 7,
+      "subject": "Inimeseõpetus",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 8,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 2,
+      "class": 9,
+      "subject": "Keemia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 1,
+      "subject": "Kunst",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 2,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 3,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 4,
+      "subject": "Käsitöö / tehnoloogia",
+      "teachers": [
+        "Merli Sõstra",
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 5,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 6,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 7,
+      "subject": "Ettevõtlus",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 8,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 3,
+      "class": 9,
+      "subject": "Keemia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 1,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 2,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 3,
+      "subject": "Kunst",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 4,
+      "subject": "Kunst",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 5,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 6,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 7,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 8,
+      "subject": "Ajalugu",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 4,
+      "class": 9,
+      "subject": "Bioloogia",
+      "teachers": [
+        "Ave Visor"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 1,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 2,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 3,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 4,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 5,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Merle Hüva"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 6,
+      "subject": "Ühiskonnaõpetus",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 7,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 8,
+      "subject": "Kunst",
+      "teachers": [
+        "Andres Savi"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 5,
+      "class": 9,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 1,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 2,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 3,
+      "subject": "Inimeseõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 4,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 5,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Merle Hüva"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 6,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 7,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 8,
+      "subject": "Loovtöö",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 6,
+      "class": 9,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 4,
+      "period": 7,
+      "class": 2,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 7,
+      "class": 3,
+      "subject": "Robootika · Artur Rõigas / Rattaring · Jaanus Ermits",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas",
+        "Jaanus Ermits"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 7,
+      "class": 4,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 7,
+      "class": 5,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 7,
+      "class": 6,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 7,
+      "class": 7,
+      "subject": "Robootika · Artur Rõigas",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Artur Rõigas"
+      ]
+    },
+    {
+      "day": 4,
+      "period": 7,
+      "class": 8,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 1,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 2,
+      "subject": "Liikumisõpetus / Eesti keel IÕK",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 3,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 4,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 5,
+      "subject": "Inimeseõpetus",
+      "teachers": [
+        "Leeve Lepla"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 6,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 7,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 8,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 1,
+      "class": 9,
+      "subject": "Soome keel",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 1,
+      "subject": "Liikumisõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 2,
+      "subject": "Eesti keel IÕK / Liikumisõpetus",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 3,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 4,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 5,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 6,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 7,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 8,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 2,
+      "class": 9,
+      "subject": "Soome keel",
+      "teachers": [
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 1,
+      "subject": "Tööõpetus",
+      "teachers": [
+        "Milvi Kull"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 2,
+      "subject": "Kunst",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 3,
+      "subject": "Kunst",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 4,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 5,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 6,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 7,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 8,
+      "subject": "Inimeseõpetus",
+      "teachers": [
+        "Leeve Lepla"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 3,
+      "class": 9,
+      "subject": "Füüsika",
+      "teachers": [
+        "Jelena Hein"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 2,
+      "subject": "Muusika",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 3,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Annika Allese"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 4,
+      "subject": "Loodusõpetus",
+      "teachers": [
+        "Inga Tiirats"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 5,
+      "subject": "Informaatika",
+      "teachers": [
+        "Riina Linaste"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 6,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 7,
+      "subject": "Vene keel / Soome keel",
+      "teachers": [
+        "Marita Jeršova",
+        "Kristi Tupits"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 8,
+      "subject": "Eesti keel",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 4,
+      "class": 9,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 1,
+      "subject": "Mudilaskoor · Vilja Vister",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 2,
+      "subject": "Mudilaskoor · Vilja Vister",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 3,
+      "subject": "Mudilaskoor · Vilja Vister",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 4,
+      "subject": "Mudilaskoor · Vilja Vister",
+      "teachers": [
+        "Vilja Vister"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 6,
+      "subject": "Vene keel / Soome keel / Eesti keel IÕK",
+      "teachers": [],
+      "reviewRequired": true
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 7,
+      "subject": "Matemaatika",
+      "teachers": [
+        "Made Kotkas"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 8,
+      "subject": "Inglise keel",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 5,
+      "class": 9,
+      "subject": "Kirjandus",
+      "teachers": [
+        "Anneli Merila"
+      ],
+      "reviewRequired": false
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 1,
+      "subject": "Inglise keel · Rain Arst / Jalgpall · Rain Tölpus",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 2,
+      "subject": "Inglise keel · Rain Arst / Jalgpall · Rain Tölpus",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 3,
+      "subject": "Inglise keel · Rain Arst / Jalgpall · Rain Tölpus",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 4,
+      "subject": "Inglise keel · Rain Arst / Jalgpall · Rain Tölpus",
+      "teachers": [
+        "Rain Arst"
+      ],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 5,
+      "subject": "Jalgpall · Rain Tölpus",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 6,
+      "subject": "Jalgpall · Rain Tölpus",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 7,
+      "subject": "Jalgpall · Rain Tölpus",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 8,
+      "subject": "Jalgpall · Rain Tölpus",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    },
+    {
+      "day": 5,
+      "period": 6,
+      "class": 9,
+      "subject": "Jalgpall · Rain Tölpus",
+      "teachers": [],
+      "reviewRequired": true,
+      "unverifiedTeacherLabels": [
+        "Rain Tölpus"
+      ]
+    }
+  ]
+}
