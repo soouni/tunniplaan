@@ -8,3 +8,6 @@ function render(){const list=$('event-list');list.replaceChildren();for(const e 
 form.onsubmit=e=>{e.preventDefault();try{events=saveEvent(events,editing??'new-'+(++serial),Object.fromEntries(['name','start','end','type'].map(k=>[k,$('event-'+k).value])));reset();render();$('event-status').textContent='Salvestatud lehe mällu.';}catch(e){$('event-status').textContent=e.message;}};
 $('event-cancel').onclick=reset;
 render();
+
+export function getEvents(){return events.map(e=>({...e}));}
+export function restoreEvents(items){events=items.map(e=>({...e}));reset();render();}
