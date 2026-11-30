@@ -7,3 +7,7 @@ test('reject blank label',()=>assert.throws(()=>snapshot(fixture(),' ')));
 test('reject duplicate slots',()=>{const d=fixture();d.lessons.push({...d.lessons[0]});assert.throws(()=>snapshot(d,'V1'));});
 test('preview has 8 periods and 5 days',()=>{const p=preview(fixture(),1);assert.equal(p.length,8);assert.ok(p.every(r=>r.length===5));assert.equal(p[0][0].colors[0],'#123456');assert.equal(p[0][1],null);});
 test('unknown class rejected',()=>assert.throws(()=>preview(fixture(),2)));
+
+import {effectiveSnapshot} from './versions.mjs';
+test('effective date retained',()=>assert.equal(effectiveSnapshot(fixture(),'V1','2027-01-04').effectiveFrom,'2027-01-04'));
+test('invalid effective date rejected',()=>assert.throws(()=>effectiveSnapshot(fixture(),'V1','2027-02-30')));
