@@ -1,0 +1,18 @@
+import {inspectLessons} from './lesson-model.mjs';
+const clone = value => JSON.parse(JSON.stringify(value));
+export function snapshot(data, label, now = new Date().toISOString()) {
+  const name = String(label ?? '').trim();
+  if (!name || name.length > 120) throw new Error('Sisesta versiooni nimi (1–120 märki).');
+  const issues = inspectLessons(data);
+  if (issues.some(i => ['invalid','duplicate-slot'].includes(i.type))) throw new Error('Paranda vigased või dubleerivad tunnid.');
+  return {name,createdAt:now,data:clone(data)};
+}
+export function restore(version) { return clone(version.data); }
+export function preview(data, cls) {
+  if (!data.classes.includes(cls)) throw new Error('Tundmatu klass');
+  const colors = new Map(data.teachers.map(t=>[t.name,t.color]));
+  return Array.from({length:8},(_,p)=>Array.from({length:5},(_,d)=>{
+    const l=data.lessons.find(l=>l.class===cls&&l.day===d+1&&l.period===p+1);
+    return l ? {subject:l.subject,teachers:[...l.teachers],colors:l.teachers.map(n=>colors.get(n)||null)} : null;
+  }));
+}
