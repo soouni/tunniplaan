@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inspectLessons,editLesson,removeLesson} from './lesson-model.mjs';
+const lesson={day:1,period:1,class:1,subject:'Math',teachers:['A']};
+const data={teachers:[{name:'A'}],classes:[1,2],lessons:[lesson]};
+test('valid schedule',()=>assert.deepEqual(inspectLessons(data),[]));
+test('immutable edit',()=>{const r=editLesson(data,0,{...lesson,subject:'Art'});assert.equal(r.data.lessons[0].subject,'Art');assert.equal(data.lessons[0].subject,'Math')});
+test('duplicate rejected',()=>assert.throws(()=>editLesson(data,1,lesson)));
+test('invalid period rejected',()=>assert.throws(()=>editLesson(data,0,{...lesson,period:9})));
+test('possible combined class flagged',()=>assert.equal(editLesson(data,1,{...lesson,class:2}).issues[0].type,'possible-teacher-overlap'));
+test('unknown teacher flagged',()=>assert.equal(editLesson(data,0,{...lesson,teachers:['B']}).issues[0].type,'unknown-teacher'));
+test('remove immutable',()=>{assert.equal(removeLesson(data,0).lessons.length,0);assert.equal(data.lessons.length,1)});
