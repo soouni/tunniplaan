@@ -1,9 +1,11 @@
+import {catalog,renameSubject} from './catalog.mjs';
 import {updateTeacher,removeTeacher,teacherKey} from './teachers.mjs';
 const $=id=>document.getElementById(id);
 let state=null,editing=null;
 const form=$('teacher-form'), submit=form.querySelector('[type=submit]');
 function reset(){editing=null;form.reset();$('form-title').textContent='Lisa õpetaja';$('cancel').hidden=true;$('error').textContent='';}
 function render(){
+ renderCatalog();
  const query=$('search').value.trim().toLocaleLowerCase('et');
  $('count').textContent='('+state.teachers.length+')';
  const list=$('teachers');list.replaceChildren();
@@ -20,6 +22,24 @@ function render(){
   row.append(swatch,name,info,edit,del);list.append(row);
  }
  if(!list.children.length)list.textContent='Õpetajaid ei leitud.';
+}
+function renderCatalog(){
+ const data=catalog(state);
+ for(const [id,items] of [['subjects',data.subjects],['classes',data.classes]]){
+  const list=$(id);list.replaceChildren();
+  for(const item of items){
+   const row=document.createElement('div');row.className='line';
+   const label=document.createElement('span');label.className='name';label.textContent=id==='classes'?item.name+'. klass':item.name;
+   const count=document.createElement('span');count.className='muted';count.textContent=item.count+' tunnilahtrit';
+   row.append(label,count);
+   if(id==='subjects'){
+    const edit=document.createElement('button');edit.textContent='Muuda';edit.onclick=()=>{
+     const name=prompt('Uus nimetus',item.name);if(name===null)return;
+     try{state=renameSubject(state,item.name,name);render();$('status').textContent='Nimetus muudetud arendusvaates.';}catch(e){alert(e.message);}
+    };row.append(edit);
+   }list.append(row);
+  }
+ }
 }
 form.addEventListener('submit',e=>{e.preventDefault();if(!state)return;try{state=updateTeacher(state,editing,{name:$('name').value,color:$('color').value});reset();render();$('status').textContent='Muudatus tehtud arendusvaates.';}catch(e){$('error').textContent=e.message;}});
 $('cancel').onclick=reset;$('search').oninput=()=>{if(state)render();};
