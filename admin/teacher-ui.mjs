@@ -1,6 +1,8 @@
 import {catalog,renameSubject} from './catalog.mjs';
 import {updateTeacher,removeTeacher,teacherKey} from './teachers.mjs';
 import {inspectLessons,editLesson,removeLesson} from './lesson-model.mjs';
+import {snapshot,restore,preview} from './versions.mjs';
+const versions=[];
 const $=id=>document.getElementById(id);
 let state=null,editing=null;
 const form=$('teacher-form'), submit=form.querySelector('[type=submit]');
@@ -8,6 +10,7 @@ function reset(){editing=null;form.reset();$('form-title').textContent='Lisa õp
 function render(){
  renderCatalog();
  renderLessons();
+ renderVersions();
  const query=$('search').value.trim().toLocaleLowerCase('et');
  $('count').textContent='('+state.teachers.length+')';
  const list=$('teachers');list.replaceChildren();
@@ -79,4 +82,21 @@ for(const id of ['filter-class','filter-day'])$(id).onchange=()=>{if(state){rese
 $('lesson-cancel').onclick=resetLesson;
 $('lesson-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{const lesson={...(lessonEditing===null?{}:state.lessons[lessonEditing]),class:Number($('lesson-class').value),day:Number($('lesson-day').value),period:Number($('lesson-period').value),subject:$('lesson-subject').value.trim(),teachers:[...$('lesson-teachers').selectedOptions].map(o=>o.value),reviewRequired:$('lesson-review').checked};state=editLesson(state,lessonEditing??state.lessons.length,lesson).data;$('filter-class').value=lesson.class;$('filter-day').value=lesson.day;resetLesson();render();}catch(e){$('lesson-error').textContent=e.message==='Invalid or occupied slot'?'Tunnilahter on vigane või juba hõivatud.':e.message;}};
 
-try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=await response.json();initLessons();render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
+function renderVersions(){
+ options('preview-version',[['','Praegune mustand'],...versions.map((v,i)=>[String(i),v.name])]);
+ const list=$('version-list');list.replaceChildren();
+ versions.forEach((v,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=v.name+' · '+new Date(v.createdAt).toLocaleString('et-EE');const b=document.createElement('button');b.textContent='Taasta mustandiks';b.onclick=()=>{if(!confirm('Asenda praegune mustand selle versiooniga?'))return;state=restore(v);reset();initLessons();resetLesson();render();$('version-status').textContent='Mustand taastatud.';};row.append(label,b);list.append(row);});
+ renderPreview();
+}
+function renderPreview(){
+ const selected=$('preview-version').value;const data=selected===''?state:versions[Number(selected)].data;
+ options('preview-class',data.classes.map(c=>[c,c+'. klass']));
+ const grid=preview(data,Number($('preview-class').value));const table=document.createElement('table');
+ const head=table.createTHead().insertRow();for(const name of ['Tund',...days]){const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);}
+ const body=table.createTBody();grid.forEach((period,i)=>{const row=body.insertRow();const th=document.createElement('th');th.scope='row';th.textContent=i+1;row.append(th);for(const l of period){const td=row.insertCell();if(!l)continue;const stripe=document.createElement('div');stripe.className='stripe';for(const c of l.colors){const s=document.createElement('span');s.style.backgroundColor=c||'#ddd';stripe.append(s);}const subject=document.createElement('strong');subject.textContent=l.subject;const names=document.createElement('small');names.textContent=l.teachers.join(', ')||'Õpetaja määramata';td.append(stripe,subject,names);}});
+ $('week-preview').replaceChildren(table);
+}
+$('version-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{versions.push(snapshot(state,$('version-name').value));$('version-name').value='';$('preview-version').value='';renderVersions();$('preview-version').value=String(versions.length-1);renderPreview();$('version-status').textContent='Versioon salvestatud lehe mällu.';}catch(e){$('version-status').textContent=e.message;}};
+$('preview-form').onsubmit=e=>e.preventDefault();
+for(const id of ['preview-version','preview-class'])$(id).onchange=()=>{if(state)renderPreview();};
+try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=await response.json();initLessons();$('version-form').querySelector('[type=submit]').disabled=false;render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
