@@ -1,0 +1,20 @@
+name: Halliste admin checks
+on:
+  push:
+    branches: [halliste-admin]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          for f in admin/*.mjs; do node --check "$f" || exit 1; done
+      - name: Admin unit tests
+        run: node --test admin/*.test.mjs
