@@ -1,0 +1,37 @@
+// Pure draft operations; never mutate the published schedule.
+export function inspectLessons(data) {
+  const issues = [], slots = new Map(), staff = new Map();
+  const names = new Set(data.teachers.map(t => t.name));
+  for (const [index, l] of data.lessons.entries()) {
+    const key = [l.day,l.period,l.class].join(':');
+    if (!Number.isInteger(l.day) || l.day < 1 || l.day > 5 || !Number.isInteger(l.period) || l.period < 1 || l.period > 8 || !data.classes.includes(l.class) || typeof l.subject !== 'string' || !l.subject.trim() || !Array.isArray(l.teachers)) {
+      issues.push({type:'invalid',index}); continue;
+    }
+    if (slots.has(key)) issues.push({type:'duplicate-slot',indices:[slots.get(key),index]});
+    else slots.set(key,index);
+    if (l.reviewRequired || !l.teachers.length) issues.push({type:'review',index});
+    for (const name of new Set(l.teachers)) {
+      if (!names.has(name)) issues.push({type:'unknown-teacher',index,name});
+      const k = JSON.stringify([l.day,l.period,name]);
+      if (!staff.has(k)) staff.set(k,[]);
+      staff.get(k).push(index);
+    }
+  }
+  for (const [key,indices] of staff) {
+    if (new Set(indices.map(i=>data.lessons[i].class)).size > 1)
+      issues.push({type:'possible-teacher-overlap',name:JSON.parse(key)[2],indices});
+  }
+  return issues;
+}
+export function editLesson(data, index, lesson) {
+  if (!Number.isInteger(index) || index < 0 || index > data.lessons.length) throw new RangeError('Invalid lesson index');
+  const next = {...data, lessons:[...data.lessons]};
+  next.lessons[index] = {...lesson, teachers:[...lesson.teachers]};
+  const issues = inspectLessons(next);
+  if (issues.some(i=>i.type==='invalid' && i.index===index || i.type==='duplicate-slot' && i.indices.includes(index))) throw new Error('Invalid or occupied slot');
+  return {data:next,issues};
+}
+export function removeLesson(data,index) {
+  if (!Number.isInteger(index) || index < 0 || index >= data.lessons.length) throw new RangeError('Invalid lesson index');
+  return {...data,lessons:data.lessons.filter((_,i)=>i!==index)};
+}
