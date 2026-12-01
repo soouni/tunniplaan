@@ -1,7 +1,9 @@
 name: Halliste web preview
 on:
   push:
-    branches: [main, halliste-admin]
+    branches: [main]
+  schedule:
+    - cron: '15 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
