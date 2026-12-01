@@ -58,6 +58,16 @@ try {
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('vahepeal muutunud'));
   await adminPage.locator('#cloud-load').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 3'));
+  // Loading a server draft must discard a staged import, without applying it.
+  await adminPage.locator('#import-file').setInputFiles({
+    name:'kontroll.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({lessons:[{...seed.lessons[0],subject:'Rakendamata import'}]}))
+  });
+  await adminPage.waitForFunction(()=>!document.querySelector('#import-apply').disabled);
+  await adminPage.locator('#cloud-load').click();
+  await adminPage.waitForFunction(()=>document.querySelector('#import-apply').disabled);
+  assert.equal(await adminPage.locator('#import-file').inputValue(),'');
+  assert.equal(await adminPage.locator('#draft-grid').getByText('Rakendamata import').count(),0);
   for(const name of ['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede']){
     await adminPage.getByRole('button',{name,exact:true}).click();
     await adminPage.locator('#checked').check();
