@@ -1,5 +1,5 @@
 import {publishedForDate} from './cloud.mjs';
-import {preview} from './versions.mjs';
+import {weeklyPreview} from './versions.mjs';
 import {eventsForWeek,isSchoolClosed,initialEvents} from './events.mjs';
 const $=id=>document.getElementById(id);
 $('date').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'}).format(new Date());
@@ -11,7 +11,7 @@ async function render(){
  const seed=await fetch('./seed.json').then(r=>{if(!r.ok)throw Error('Algandmed puuduvad.');return r.json();});const data=row?.data??seed;if(n!==serial)return;
  const events=row?.events??initialEvents;
  const old=$('cls').value;$('cls').replaceChildren(...data.classes.map(c=>new Option(c+'. klass',c)));if(data.classes.includes(Number(old)))$('cls').value=old;
- const cls=Number($('cls').value),week=dates.map((d,i)=>({date:d,events:(rows[i]?.events??initialEvents).filter(e=>e.start<=d&&e.end>=d)})),grid=preview(data,cls).map((period,p)=>period.map((l,i)=>preview(rows[i]?.data??seed,cls)[p][i]));
+ const cls=Number($('cls').value),week=dates.map((d,i)=>({date:d,events:(rows[i]?.events??initialEvents).filter(e=>e.start<=d&&e.end>=d)})),grid=weeklyPreview(rows.map(r=>r?.data??seed),cls);
  $('status').textContent=row?row.name+' · kehtib alates '+row.effective_from:'Avaldatud versioon puudub; kuvatakse algne tunniplaan.';
  const table=document.createElement('table'),head=table.createTHead().insertRow();
  for(const [i,name] of ['Tund','E','T','K','N','R'].entries()){const th=document.createElement('th');th.textContent=name;if(i){const d=week[i-1];const note=document.createElement('small');note.textContent=d.date;th.append(note);for(const e of d.events){const el=document.createElement('small');el.textContent=e.name;th.append(el);}}head.append(th);}
