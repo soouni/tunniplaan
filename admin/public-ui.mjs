@@ -45,7 +45,10 @@ function redraw(){
   if(mode==='week'&&$('class').value==='all'&&$('teacher').value==='all')$('class').value=String(classes[0]);
   const grade=Number($('class').value), teacher=$('teacher').value;
   $('days').replaceChildren(...week.map((d,i)=>{
-    const button=node('button',names[i]);button.append(node('small',d.date));
+    const button=node('button',names[i][0]);
+    const rest=node('span',names[i].slice(1));rest.className='day-name';
+    const shortDate=new Intl.DateTimeFormat('et-EE',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d.date+'T12:00:00Z'));
+    button.append(rest,node('small',shortDate));button.setAttribute('aria-label',names[i]+' '+d.date);
     if(d.date===selected.date)button.setAttribute('aria-current','date');
     button.onclick=()=>{$('date').value=d.date;load();};return button;
   }));
