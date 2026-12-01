@@ -1,5 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {exportHTML} from './export-built.mjs';
-const seed=JSON.parse(fs.readFileSync('src/initial.json')),plan=structuredClone(seed);plan.schedule[2][5][5]='<img src=x onerror=alert(1)> · Õpetaja';plan.title='Test </script><script>alert(1)</script>';
+const seed=JSON.parse(fs.readFileSync('initial.json')),plan=structuredClone(seed);plan.schedule[2][5][5]='<img src=x onerror=alert(1)> · Õpetaja';plan.title='Test </script><script>alert(1)</script>';
 const html=exportHTML(plan),data=html.match(/<script type="application\/json" id="plan-data">([\s\S]*?)<\/script>/)[1];assert.deepEqual(JSON.parse(data),plan);assert(!data.includes('</script>'));
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];assert.equal(scripts.length,2);const code=scripts[1][1];new vm.Script(code);new vm.Script(fs.readFileSync('dist/uuenda.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1]);
 const elems={};let utc='2026-09-09T10:33:00Z';class Clock extends Date{constructor(...x){super(...(x.length?x:[utc]))}static now(){return new Date(utc).getTime()}}
