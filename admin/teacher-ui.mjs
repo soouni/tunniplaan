@@ -55,6 +55,29 @@ $('cancel').onclick=reset;$('search').oninput=()=>{if(state)render();};
 
 const days=['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede'];
 let lessonEditing=null;
+const reviewedDays=new Map();
+function daySignature(day){
+ return JSON.stringify([state.classes,state.teachers,state.lessons.filter(l=>l.day===day)]);
+}
+function isReviewed(day){return reviewedDays.get(day)===daySignature(day);}
+function renderDayReview(){
+ let nav=$('review-days');
+ if(!nav){
+  nav=document.createElement('nav');nav.id='review-days';nav.className='days';nav.setAttribute('aria-label','Kontrollitav nädalapäev');
+  $('draft-grid').before(nav);
+  const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.id='checked';label.append(check,document.createTextNode(' Kontrollisin selle päeva kõik klassid, rühmatunnid ja tühjad lahtrid.'));
+  const progress=document.createElement('p');progress.id='review-progress';progress.setAttribute('role','status');
+  $('draft-grid').after(label,progress);
+  check.onchange=()=>{const day=Number($('filter-day').value);if(check.checked)reviewedDays.set(day,daySignature(day));else reviewedDays.delete(day);renderDayReview();};
+ }
+ const active=Number($('filter-day').value);
+ nav.replaceChildren();
+ days.forEach((name,i)=>{const day=i+1,b=document.createElement('button');b.type='button';b.textContent=name+(isReviewed(day)?' ✓':'');b.setAttribute('aria-pressed',String(day===active));b.onclick=()=>{$('filter-day').value=String(day);resetLesson();renderLessons();};nav.append(b);});
+ $('checked').checked=isReviewed(active);
+ $('checked').disabled=Boolean($('grid-teacher').value);
+ $('review-progress').textContent='Kontrollitud '+days.filter((_,i)=>isReviewed(i+1)).length+' / 5 päeva'+($('grid-teacher').value?' · Eemalda õpetajafilter päeva kinnitamiseks.':'');
+}
+
 function options(id,values){const el=$(id),old=el.value;el.replaceChildren();for(const [v,label] of values){const o=document.createElement('option');o.value=v;o.textContent=label;el.append(o);}if([...el.options].some(o=>o.value===old))el.value=old;}
 function initLessons(){
  for(const id of ['filter-class','lesson-class'])options(id,state.classes.map(c=>[c,c+'. klass']));
@@ -79,7 +102,7 @@ function renderDraftGrid(){
  b.onclick=()=>{resetLesson();lessonEditing=l?i:null;$('lesson-title').textContent=l?'Muuda tundi':'Lisa tund';$('lesson-class').value=cls;$('lesson-day').value=day;$('lesson-period').value=period;$('lesson-subject').value=l?.subject||'';$('lesson-review').checked=!!l?.reviewRequired;for(const o of $('lesson-teachers').options)o.selected=!!l?.teachers.includes(o.value);$('lesson-subject').focus();};td.append(b);}
  if(period<7){const rr=body.insertRow();rr.className='recess';rr.insertCell().textContent='Vahetund';const td=rr.insertCell();td.colSpan=state.classes.length;td.textContent=times[period-1][1]+'–'+times[period][0];}
  }
- $('draft-grid').replaceChildren(table);
+ $('draft-grid').replaceChildren(table);renderDayReview();
 }
 $('grid-teacher').onchange=()=>{if(state)renderDraftGrid();};
 function renderLessons(){
@@ -154,6 +177,7 @@ async function loadVersions(){
 }
 $('version-form').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{
  if(!connected||!state||revision===null)throw Error('Logi sisse ja laadi serveri mustand.');
+ if(!days.every((_,i)=>isReviewed(i+1)))throw Error('Kontrolli enne versiooni salvestamist kõik viis päeva.');
  const v=effectiveSnapshot({...state,events:getEvents()},$('version-name').value,$('version-effective').value);
  await cloud.createVersion(v);await loadVersions();$('version-name').value='';renderVersions();$('version-status').textContent='Versioon salvestatud serverisse. Avaldamiseks vajuta Avalda.';
 });};
