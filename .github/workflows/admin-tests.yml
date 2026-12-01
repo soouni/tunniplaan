@@ -18,3 +18,5 @@ jobs:
           for f in admin/*.mjs; do node --check "$f" || exit 1; done
       - name: Admin unit tests
         run: node --test admin/*.test.mjs
+      - name: Build full application
+        run: npm ci && npm run build && npm test
