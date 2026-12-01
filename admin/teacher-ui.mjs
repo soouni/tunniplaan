@@ -171,7 +171,6 @@ function renderPreview(){
  const body=table.createTBody();grid.forEach((period,i)=>{const row=body.insertRow();const th=document.createElement('th');th.scope='row';th.textContent=i+1;row.append(th);for(const [dayIndex,l] of period.entries()){const td=row.insertCell();const closed=isSchoolClosed(week?.[dayIndex]?.events??[],Number($('preview-class').value));if(closed){td.textContent='Õppetööd ei toimu';td.style.backgroundColor='#f0f2f4';continue;}if(!l)continue;renderCell(td,l,palette);}});
  $('week-preview').replaceChildren(table);
 }
-$('version-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{versions.push(effectiveSnapshot({...state,events:getEvents()},$('version-name').value,$('version-effective').value));$('version-name').value='';$('preview-version').value='';renderVersions();$('preview-version').value=String(versions.length-1);renderPreview();$('version-status').textContent='Versioon salvestatud lehe mällu.';}catch(e){$('version-status').textContent=e.message;}};
 $('preview-form').onsubmit=e=>e.preventDefault();
 for(const id of ['preview-version','preview-class','preview-date'])$(id).onchange=()=>{if(state)renderPreview();};
 let pendingImport=null,importSerial=0;
@@ -186,7 +185,12 @@ $('import-file').onchange=async()=>{const serial=++importSerial;pendingImport=nu
  $('import-review').hidden=!unresolved.length;
  $('import-status').textContent=result.data.lessons.length+' tunnilahtrit; '+result.issues.length+' kontrollimärkust. Praegune mustand: '+state.lessons.length+' tunnilahtrit.';$('import-apply').disabled=false;}catch(e){if(serial===importSerial)$('import-status').textContent=e.message;}};
 $('import-apply').onclick=()=>{if(!pendingImport||!state)return;try{const result=prepareImport(state,pendingImport);if(!confirm('Asenda kõik mustandi tunnid?'))return;state=result.data;reviewedDays.clear();clearPendingImport();reset();initLessons();resetLesson();render();$('import-status').textContent='Import tehtud ainult mustandisse.';}catch(e){$('import-status').textContent=e.message;}};
-try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=await response.json();$('preview-date').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'}).format(new Date());initLessons();$('version-form').querySelector('[type=submit]').disabled=false;render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
+function draftSignature(){return JSON.stringify([state,getEvents()]);}
+let savedDraft=null;
+window.addEventListener('beforeunload',event=>{
+ if(savedDraft!==null&&draftSignature()!==savedDraft){event.preventDefault();event.returnValue='';}
+});
+try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=await response.json();savedDraft=draftSignature();$('preview-date').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'}).format(new Date());initLessons();$('version-form').querySelector('[type=submit]').disabled=false;render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
 
 const {createCloud}=await import('./cloud.mjs');
 const cloud=createCloud();
@@ -194,8 +198,13 @@ let revision=null,connected=false,busy=false;
 function cloudButtons(){for(const id of ['cloud-load','cloud-logout'])$(id).disabled=busy||!connected;$('cloud-save').disabled=busy||!connected||revision===null;$('cloud-login').querySelector('button').disabled=busy||connected;}
 async function cloudAction(fn){if(busy)return;busy=true;cloudButtons();try{await fn();}catch(e){$('cloud-status').textContent=e.message;}finally{busy=false;cloudButtons();}}
 $('cloud-login').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{try{await cloud.login($('cloud-email').value,$('cloud-password').value);connected=true;await loadVersions();if(state)renderVersions();$('cloud-status').textContent='Sisselogitud. Laadi serveri mustand enne salvestamist.';}finally{$('cloud-password').value='';}});};
-$('cloud-load').onclick=()=>cloudAction(async()=>{if(!confirm('Asenda lehe praegune mustand serveri andmetega?'))return;const row=await cloud.load();state=row.data;revision=row.revision;clearPendingImport();reviewedDays.clear();restoreEvents(row.events??[]);reset();initLessons();resetLesson();render();$('cloud-status').textContent='Serveri mustand laaditud (rev '+revision+').';});
-$('cloud-save').onclick=()=>cloudAction(async()=>{if(!state||revision===null)return;if(inspectLessons(state).some(i=>['invalid','duplicate-slot'].includes(i.type)))throw Error('Paranda vigased või dubleerivad tunnid.');const row=await cloud.save(state,getEvents(),revision);revision=row.revision;$('cloud-status').textContent='Mustand serverisse salvestatud (rev '+revision+').';});
+$('cloud-load').onclick=()=>cloudAction(async()=>{if(!confirm('Asenda lehe praegune mustand serveri andmetega?'))return;const before=draftSignature();
+ const row=await cloud.load();
+ if(before!==draftSignature())throw Error('Mustand muutus laadimise ajal. Kohalikud muudatused on alles.');
+ state=row.data;revision=row.revision;clearPendingImport();reviewedDays.clear();restoreEvents(row.events??[]);savedDraft=draftSignature();reset();initLessons();resetLesson();render();$('cloud-status').textContent='Serveri mustand laaditud (rev '+revision+').';});
+$('cloud-save').onclick=()=>cloudAction(async()=>{if(!state||revision===null)return;if(inspectLessons(state).some(i=>['invalid','duplicate-slot'].includes(i.type)))throw Error('Paranda vigased või dubleerivad tunnid.');const submitted=draftSignature();
+ const row=await cloud.save(state,getEvents(),revision);revision=row.revision;savedDraft=submitted;
+ $('cloud-status').textContent='Mustand serverisse salvestatud (rev '+revision+').'+(submitted===draftSignature()?'':' Uuemad kohalikud muudatused ootavad salvestamist.');});
 $('cloud-logout').onclick=()=>cloudAction(async()=>{try{await cloud.logout();}finally{connected=false;revision=null;reviewedDays.clear();clearPendingImport();versions.splice(0);if(state){renderVersions();renderDayReview();}$('cloud-status').textContent='Välja logitud. Lehe kohalik mustand jääb alles kuni värskendamiseni.';}});
 cloudButtons();
 

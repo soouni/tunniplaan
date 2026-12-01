@@ -51,6 +51,8 @@ try {
       const date=req.searchParams.get('effective_from').slice(4);
       await route.fulfill({json:date>='2026-12-02'?[{name:'Uus nädal',data:changed,events:[]}]:[]});
     });
+    // The previous checks deliberately leave an unsaved draft in memory.
+    page.on('dialog',dialog=>dialog.accept());
     await page.goto(url);
     await page.locator('#date').fill('2026-12-01');
     await page.locator('#date').dispatchEvent('change');
