@@ -35,3 +35,10 @@ export function createCloud(fetcher=globalThis.fetch){
   }
  };
 }
+
+export async function publishedForDate(date,fetcher=globalThis.fetch){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Vigane kuupäev.');
+ const r=await fetcher(base+'/rest/v1/schedule_publications?select=*&effective_from=lte.'+encodeURIComponent(date)+'&order=effective_from.desc,published_at.desc,version_id.desc&limit=1',{headers:{apikey:key},cache:'no-store'});
+ if(!r.ok)throw Error('Avaliku tunniplaani laadimine ebaõnnestus.');
+ return (await r.json())[0]??null;
+}
