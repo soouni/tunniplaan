@@ -1,0 +1,60 @@
+name: Halliste web preview
+on:
+  push:
+    branches: [main, halliste-admin]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: halliste-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: halliste-admin
+          path: preview
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test and build preview
+        working-directory: preview
+        run: |
+          npm ci
+          node --test admin/*.test.mjs
+          npm run build
+          npm test
+      - name: Assemble production and isolated preview
+        run: |
+          mkdir -p site/test
+          cp -a production/. site/
+          rm -rf site/.git site/.github
+          cp -a preview/dist/. site/test/
+          touch site/.nojekyll
+          test -f site/index.html
+          test -f site/test/admin/index.html
+          test -f site/test/admin/pdf-reader-built.mjs
+          cmp production/index.html site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
