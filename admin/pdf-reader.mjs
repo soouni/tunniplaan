@@ -1,6 +1,6 @@
 import {getDocument,GlobalWorkerOptions,OPS} from 'pdfjs-dist/build/pdf.mjs';
 import workerSource from 'pdfjs-dist/build/pdf.worker.min.mjs';
-import {importDocument} from '../src/pdf-import.mjs';
+import {importDocument} from '../pdf-import.mjs';
 export async function readPDF(file){
  if(file.size>10*1024*1024)throw Error('PDF võib olla kuni 10 MB.');
  const bytes=new Uint8Array(await file.arrayBuffer());if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw Error('Vigane PDF.');
