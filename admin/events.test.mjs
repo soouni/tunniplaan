@@ -10,3 +10,8 @@ test('remove',()=>assert.deepEqual(removeEvent(saveEvent([],'a',e),'a'),[]));
 test('week includes overlapping break and holiday',()=>{const w=eventsForWeek(initialEvents,'2027-01-03');assert.equal(w[0].date,'2026-12-28');assert.equal(w[4].date,'2027-01-01');assert.equal(w[4].events.length,2);});
 test('week excludes unrelated events',()=>assert.ok(eventsForWeek([], '2027-02-01').every(d=>d.events.length===0)));
 test('week rejects impossible date',()=>assert.throws(()=>eventsForWeek([], '2027-02-30')));
+
+import {isSchoolClosed} from './events.mjs';
+test('summer break preserves grade nine lessons',()=>{const summer=initialEvents.filter(e=>e.name==='Suvevaheaeg');assert.equal(isSchoolClosed(summer,9),false);assert.equal(isSchoolClosed(summer,8),true);});
+test('holiday overrides grade nine summer exception',()=>assert.equal(isSchoolClosed([{name:'Suvevaheaeg',type:'break'},{type:'holiday'}],9),true));
+test('ordinary break closes school but term and event do not',()=>{assert.equal(isSchoolClosed([{type:'break',name:'I vaheaeg'}],9),true);assert.equal(isSchoolClosed([{type:'term'},{type:'event'}],9),false);assert.equal(isSchoolClosed([],9),false);});
