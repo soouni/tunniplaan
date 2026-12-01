@@ -7,7 +7,7 @@ test('reject reverse range',()=>assert.throws(()=>saveEvent([],'a',{...e,end:'20
 test('reject duplicates',()=>assert.throws(()=>saveEvent(saveEvent([],'a',e),'b',e)));
 test('remove',()=>assert.deepEqual(removeEvent(saveEvent([],'a',e),'a'),[]));
 
-test('week includes overlapping break and holiday',()=>{const w=eventsForWeek(initialEvents,'2027-01-03');assert.equal(w[0].date,'2026-12-28');assert.equal(w[4].date,'2027-01-01');assert.equal(w[4].events.length,2);});
+test('week includes overlapping break and holiday',()=>{const w=eventsForWeek(initialEvents,'2027-01-03');assert.equal(w[0].date,'2026-12-28');assert.equal(w[4].date,'2027-01-01');assert.deepEqual(w[4].events.map(e=>e.name).sort(),['II trimester','II vaheaeg','Uusaasta']);});
 test('week excludes unrelated events',()=>assert.ok(eventsForWeek([], '2027-02-01').every(d=>d.events.length===0)));
 test('week rejects impossible date',()=>assert.throws(()=>eventsForWeek([], '2027-02-30')));
 
