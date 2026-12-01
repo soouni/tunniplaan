@@ -12,7 +12,17 @@ const $=id=>document.getElementById(id);
 let state=null,editing=null;
 const form=$('teacher-form'), submit=form.querySelector('[type=submit]');
 function reset(){editing=null;form.reset();$('form-title').textContent='Lisa õpetaja';$('cancel').hidden=true;$('error').textContent='';}
+const metadataFields=[['draft-title','title'],['draft-note','extraNote']];
+for(const [id,key] of metadataFields){
+ $(id).oninput=()=>{if(state)state={...state,[key]:$(id).value};};
+}
+function returnLessonEditor(){
+ const editor=$('lesson-editor');
+ const row=editor.closest('.inline-editor');
+ if(row){$('editor-home').before(editor);row.remove();}
+}
 function render(){
+ for(const [id,key] of metadataFields)$(id).value=state[key]??'';
  renderCatalog();
  renderLessons();
  renderVersions();
@@ -88,8 +98,9 @@ function initLessons(){
  options('lesson-period',Array.from({length:8},(_,i)=>[i+1,String(i+1)]));
  $('lesson-form').querySelector('[type=submit]').disabled=false;
 }
-function resetLesson(){lessonEditing=null;$('lesson-title').textContent='Lisa tund';$('lesson-class').value=$('filter-class').value||state.classes[0];$('lesson-day').value=$('filter-day').value;$('lesson-period').value='1';$('lesson-subject').value='';$('lesson-review').checked=false;for(const o of $('lesson-teachers').options)o.selected=false;$('lesson-error').textContent='';}
+function resetLesson(){returnLessonEditor();lessonEditing=null;$('lesson-title').textContent='Lisa tund';$('lesson-class').value=$('filter-class').value||state.classes[0];$('lesson-day').value=$('filter-day').value;$('lesson-period').value='1';$('lesson-subject').value='';$('lesson-review').checked=false;for(const o of $('lesson-teachers').options)o.selected=false;$('lesson-error').textContent='';}
 function renderDraftGrid(){
+ returnLessonEditor();
  const names=[...state.teachers].sort((a,b)=>a.name.localeCompare(b.name,'et'));
  options('grid-teacher',[['','Kõik õpetajad'],...names.map(t=>[t.name,t.name])]);
  const filter=$('grid-teacher').value,day=Number($('filter-day').value),colors=new Map(names.map(t=>[t.name,t.color]));
@@ -103,7 +114,10 @@ function renderDraftGrid(){
  for(const cls of classes){const td=row.insertCell(),i=state.lessons.findIndex(l=>l.class===cls&&l.day===day&&l.period===period),l=state.lessons[i];if(filter&&(!l||!l.teachers.includes(filter)))continue;
  const b=document.createElement('button');b.type='button';b.textContent=l?.subject||'＋';b.style.background='#edf3f8';
  if(l)renderCell(b,l,colors);
- b.onclick=()=>{resetLesson();lessonEditing=l?i:null;$('lesson-title').textContent=l?'Muuda tundi':'Lisa tund';$('lesson-class').value=cls;$('lesson-day').value=day;$('lesson-period').value=period;$('lesson-subject').value=l?.subject||'';$('lesson-review').checked=!!l?.reviewRequired;for(const o of $('lesson-teachers').options)o.selected=!!l?.teachers.includes(o.value);$('lesson-subject').focus();};td.append(b);}
+ b.onclick=()=>{resetLesson();
+ const editRow=table.insertRow(row.rowIndex+1);editRow.className='inline-editor';
+ const cell=editRow.insertCell();cell.colSpan=classes.length+1;cell.append($('lesson-editor'));
+ lessonEditing=l?i:null;$('lesson-title').textContent=l?'Muuda tundi':'Lisa tund';$('lesson-class').value=cls;$('lesson-day').value=day;$('lesson-period').value=period;$('lesson-subject').value=l?.subject||'';$('lesson-review').checked=!!l?.reviewRequired;for(const o of $('lesson-teachers').options)o.selected=!!l?.teachers.includes(o.value);$('lesson-subject').focus();};td.append(b);}
  if(period<7){const rr=body.insertRow();rr.className='recess';rr.insertCell().textContent='Vahetund';const td=rr.insertCell();td.colSpan=classes.length;td.textContent=times[period-1][1]+'–'+times[period][0];}
  }
  $('draft-grid').replaceChildren(table);renderDayReview();
