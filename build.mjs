@@ -8,3 +8,7 @@ const bundled=await build({entryPoints:['src/editor.mjs'],bundle:true,minify:tru
 let html=fs.readFileSync('src/editor.html','utf8').replace('/*BASE_CSS*/',fs.readFileSync('src/base.css','utf8')).replace('/*EDITOR_SCRIPT*/',()=>bundled.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'));
 fs.writeFileSync('dist/uuenda.html',html);fs.copyFileSync('node_modules/pdfjs-dist/LICENSE','dist/PDFJS-LICENSE.txt');fs.writeFileSync('dist/.nojekyll','');
 console.log('Built index.html and uuenda.html (all code bundled, no CDN).');
+
+// Include the admin application in build output; never overwrite the existing public page.
+fs.cpSync('admin','dist/admin',{recursive:true,filter:p=>!p.endsWith('.test.mjs')});
+await build({entryPoints:['admin/pdf-reader.mjs'],outfile:'dist/admin/pdf-reader-built.mjs',bundle:true,minify:true,format:'esm',target:'es2022',platform:'browser',plugins:[workerText],external:['node:*'],legalComments:'inline'});
