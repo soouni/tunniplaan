@@ -1,3 +1,4 @@
+import {eventsForWeek} from './events.mjs';
 import {getEvents,restoreEvents} from './events-ui.mjs';
 import {matrixToImport} from './pdf-bridge.mjs';
 import {catalog,renameSubject} from './catalog.mjs';
@@ -103,7 +104,8 @@ function renderPreview(){
  $('preview-status').textContent=version?'Mustandi eelvaade: '+version.name+' · kehtib alates '+version.effectiveFrom:'Praegune mustand. Avalikku vaadet ei muudeta.';
  options('preview-class',data.classes.map(c=>[c,c+'. klass']));
  const grid=preview(data,Number($('preview-class').value));const table=document.createElement('table');
- const head=table.createTHead().insertRow();for(const name of ['Tund',...days]){const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);}
+ const week=selected==='date'?eventsForWeek(data.events??[],dateInput.value):null;
+ const head=table.createTHead().insertRow();for(const [i,name] of ['Tund',...days].entries()){const th=document.createElement('th');th.scope='col';th.textContent=name;if(week&&i>0){const d=week[i-1];const note=document.createElement('small');note.textContent=d.date;th.append(note);for(const event of d.events){const item=document.createElement('small');item.textContent=event.name+(event.type==='break'&&event.name==='Suvevaheaeg'&&Number($('preview-class').value)===9?' (lõpuklass: kontrolli)':'');th.append(item);}}head.append(th);}
  const body=table.createTBody();grid.forEach((period,i)=>{const row=body.insertRow();const th=document.createElement('th');th.scope='row';th.textContent=i+1;row.append(th);for(const l of period){const td=row.insertCell();if(!l)continue;const stripe=document.createElement('div');stripe.className='stripe';for(const c of l.colors){const s=document.createElement('span');s.style.backgroundColor=c||'#ddd';stripe.append(s);}const subject=document.createElement('strong');subject.textContent=l.subject;const names=document.createElement('small');names.textContent=l.teachers.join(', ')||'Õpetaja määramata';td.append(stripe,subject,names);}});
  $('week-preview').replaceChildren(table);
 }
