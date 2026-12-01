@@ -10,3 +10,15 @@ export function saveEvent(events,id,input){
  const item={id,name,start,end,type};return [...events.filter(e=>e.id!==id),item].sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name,'et'));
 }
 export function removeEvent(events,id){return events.filter(e=>e.id!==id);}
+
+/** Calendar annotations only; never suppress lessons on an uncertain school break. */
+export function eventsForWeek(events,date){
+ if(!validDate(date))throw Error('Vigane kuupäev.');
+ const monday=new Date(date+'T00:00:00Z');
+ monday.setUTCDate(monday.getUTCDate()-((monday.getUTCDay()+6)%7));
+ return Array.from({length:5},(_,i)=>{
+  const day=new Date(monday);day.setUTCDate(day.getUTCDate()+i);
+  const iso=day.toISOString().slice(0,10);
+  return {date:iso,events:events.filter(e=>e.start<=iso&&e.end>=iso)};
+ });
+}
