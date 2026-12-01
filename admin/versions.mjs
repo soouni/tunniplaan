@@ -23,3 +23,12 @@ export function effectiveSnapshot(data,label,effectiveFrom,now=new Date().toISOS
  if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==effectiveFrom)throw Error('Vigane kehtivuse alguskuupäev.');
  return {...snapshot(data,label,now),effectiveFrom};
 }
+
+/** Preview only: unpublished versions are never selected for the public view. */
+export function versionForDate(versions,date,{publishedOnly=true}={}){
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Vigane kuupäev.');
+ const d=new Date(date+'T00:00:00Z');
+ if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==date)throw Error('Vigane kuupäev.');
+ const candidates=versions.filter(v=>v.effectiveFrom&&v.effectiveFrom<=date&&(!publishedOnly||v.status==='published'));
+ return candidates.reduce((best,v)=>!best||v.effectiveFrom>best.effectiveFrom||(v.effectiveFrom===best.effectiveFrom&&v.createdAt>best.createdAt)?v:best,null);
+}
