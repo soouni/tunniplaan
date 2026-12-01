@@ -11,3 +11,19 @@ test('unknown class rejected',()=>assert.throws(()=>preview(fixture(),2)));
 import {effectiveSnapshot} from './versions.mjs';
 test('effective date retained',()=>assert.equal(effectiveSnapshot(fixture(),'V1','2027-01-04').effectiveFrom,'2027-01-04'));
 test('invalid effective date rejected',()=>assert.throws(()=>effectiveSnapshot(fixture(),'V1','2027-02-30')));
+
+import {versionForDate} from './versions.mjs';
+test('public selection excludes drafts and future versions',()=>{
+ const a={effectiveFrom:'2027-01-01',createdAt:'2026-12-01',status:'published'};
+ const b={effectiveFrom:'2027-01-02',createdAt:'2026-12-02'};
+ const c={effectiveFrom:'2027-02-01',createdAt:'2026-12-03',status:'published'};
+ assert.equal(versionForDate([a,b,c],'2027-01-03'),a);
+ assert.equal(versionForDate([a,b,c],'2027-01-03',{publishedOnly:false}),b);
+ assert.equal(versionForDate([a,b,c],'2026-12-31'),null);
+});
+test('latest creation wins same effective date',()=>{
+ const a={effectiveFrom:'2027-01-01',createdAt:'2026-12-01',status:'published'};
+ const b={...a,createdAt:'2026-12-02'};
+ assert.equal(versionForDate([b,a],'2027-01-01'),b);
+});
+test('invalid lookup date rejected',()=>assert.throws(()=>versionForDate([],'2027-02-30')));
