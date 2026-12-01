@@ -22,3 +22,8 @@ export function eventsForWeek(events,date){
   return {date:iso,events:events.filter(e=>e.start<=iso&&e.end>=iso)};
  });
 }
+
+/** A holiday always closes school; summer break for grade 9 requires review. */
+export function isSchoolClosed(events,grade){
+ return events.some(e=>e.type==='holiday'||(e.type==='break'&&!(e.name==='Suvevaheaeg'&&grade===9)));
+}
