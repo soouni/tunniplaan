@@ -13,6 +13,59 @@ try {
   const seed=JSON.parse(await fs.readFile('admin/seed.json','utf8'));
   const original=JSON.parse(await fs.readFile('initial.json','utf8'));
   await fs.mkdir('screenshots',{recursive:true});
+  // Exercise the administrator workflow without writing a test version to the school's database.
+  const adminPage=await browser.newPage();
+  let draft={data:structuredClone(seed),revision:1,events:[]};
+  let savedVersion=null,publication=null;
+  adminPage.on('dialog',dialog=>dialog.accept());
+  await adminPage.route('https://vmfenaobchwqmzkvjbaz.supabase.co/**',async route=>{
+    const req=route.request(),path=new URL(req.url()).pathname,method=req.method();
+    let result=[];
+    if(path==='/auth/v1/token')result={access_token:'test-session'};
+    else if(path.endsWith('/schedule_admins'))result=[{user_id:'test-admin'}];
+    else if(path.endsWith('/schedule_drafts')){
+      if(method==='PATCH'){
+        if(!req.url().includes('revision=eq.'+draft.revision))return route.fulfill({json:[]});
+        draft=req.postDataJSON();
+      }
+      result=[draft];
+    }else if(path.endsWith('/schedule_versions')){
+      if(method==='POST')savedVersion={...req.postDataJSON(),id:'test-version',created_at:'2026-12-01T10:00:00Z'};
+      result=savedVersion?[savedVersion]:[];
+    }else if(path.endsWith('/schedule_publications')){
+      if(method==='POST')publication=req.postDataJSON();
+      result=publication?[publication]:[];
+    }else throw Error('Ootamatu päring '+path);
+    await route.fulfill({json:result});
+  });
+  await adminPage.goto(url+'/admin/');
+  await adminPage.locator('#draft-grid table').waitFor();
+  await adminPage.locator('#cloud-email').fill('admin@example.invalid');
+  await adminPage.locator('#cloud-password').fill('test');
+  await adminPage.getByRole('button',{name:'Logi sisse'}).click();
+  await adminPage.locator('#cloud-load').click();
+  await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 1'));
+  await adminPage.locator('#draft-note').fill('Kontrollitud märkus');
+  await adminPage.locator('#cloud-save').click();
+  await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 2'));
+  assert.equal(draft.data.extraNote,'Kontrollitud märkus');
+  draft={...draft,revision:3};
+  await adminPage.locator('#cloud-save').click();
+  await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('vahepeal muutunud'));
+  await adminPage.locator('#cloud-load').click();
+  await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 3'));
+  for(const name of ['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede']){
+    await adminPage.getByRole('button',{name,exact:true}).click();
+    await adminPage.locator('#checked').check();
+  }
+  await adminPage.locator('#version-name').fill('Testversioon');
+  await adminPage.locator('#version-effective').fill('2026-12-02');
+  await adminPage.getByRole('button',{name:'Salvesta versioon'}).click();
+  await adminPage.getByRole('button',{name:'Avalda',exact:true}).click();
+  await adminPage.getByRole('button',{name:'Avaldatud',exact:true}).waitFor();
+  assert.equal(publication.effective_from,'2026-12-02');
+  assert.equal(publication.data.extraNote,'Kontrollitud märkus');
+  await adminPage.close();
   for(const width of [1440,390]){
     const page=await browser.newPage({viewport:{width,height:900}});
     const errors=[];
