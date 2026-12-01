@@ -1,0 +1,33 @@
+// Browser-only public key. Access is enforced by database RLS.
+const base='https://vmfenaobchwqmzkvjbaz.supabase.co';
+const key="sb_publishable_SaOsdvz1x6FsjFs7Nd6xQA_RBgUVU_7";
+const id='00000000-0000-4000-8000-000000000001';
+export function createCloud(fetcher=globalThis.fetch){
+ let token=null;
+ async function request(path,{method='GET',body,prefer}={}){
+  const headers={apikey:key,'Content-Type':'application/json'};
+  if(token)headers.Authorization='Bearer '+token;
+  if(prefer)headers.Prefer=prefer;
+  const r=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+  if(!r.ok)throw Error(r.status===401?'Sisselogimine ebaõnnestus või aegus.':'Serveri päring ebaõnnestus ('+r.status+').');
+  return r.status===204?null:r.json();
+ }
+ return {
+  async login(email,password){
+   token=null;
+   const s=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+   token=s.access_token;
+   try{const rows=await request('/rest/v1/schedule_admins?select=user_id');
+    if(!rows.length)throw Error('Administraatori õigused puuduvad.');
+   }catch(e){token=null;throw e;}
+  },
+  async logout(){try{if(token)await request('/auth/v1/logout',{method:'POST'});}finally{token=null;}},
+  async load(){const rows=await request('/rest/v1/schedule_drafts?id=eq.'+id+'&select=*');if(rows.length!==1)throw Error('Mustand puudub või ligipääs keelatud.');return rows[0];},
+  async save(data,events,revision){
+   if(!Number.isSafeInteger(revision)||revision<1)throw Error('Vigane versiooninumber.');
+   const rows=await request('/rest/v1/schedule_drafts?id=eq.'+id+'&revision=eq.'+revision,{method:'PATCH',prefer:'return=representation',body:{data,events,revision:revision+1,updated_at:new Date().toISOString()}});
+   if(rows.length!==1)throw Error('Mustand on vahepeal muutunud või ligipääs puudub. Laadi serverist uuesti.');
+   return rows[0];
+  }
+ };
+}
