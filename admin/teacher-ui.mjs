@@ -89,7 +89,7 @@ $('lesson-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{const less
 function renderVersions(){
  options('preview-version',[['','Praegune mustand'],['date','Kuupäevapõhine mustandi eelvaade'],...versions.map((v,i)=>[String(i),v.name])]);
  const list=$('version-list');list.replaceChildren();
- versions.forEach((v,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=v.name+' · Kehtib alates '+v.effectiveFrom+' · '+new Date(v.createdAt).toLocaleString('et-EE');const b=document.createElement('button');b.textContent='Taasta mustandiks';b.onclick=()=>{if(!confirm('Asenda praegune mustand selle versiooniga?'))return;state=restore(v);if(Array.isArray(state.events))restoreEvents(state.events);reset();initLessons();resetLesson();render();$('version-status').textContent='Mustand taastatud.';};row.append(label,b);list.append(row);});
+ versions.forEach((v,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=v.name+' · Kehtib alates '+v.effectiveFrom+' · '+new Date(v.createdAt).toLocaleString('et-EE');const b=document.createElement('button');b.textContent='Taasta mustandiks';b.onclick=()=>{if(!confirm('Asenda praegune mustand selle versiooniga?'))return;state=restore(v);if(Array.isArray(state.events))restoreEvents(state.events);reset();initLessons();resetLesson();render();$('version-status').textContent='Mustand taastatud.';};const pub=document.createElement('button');pub.textContent=v.status==='published'?'Avaldatud':'Avalda';pub.disabled=!v.id||v.status==='published';pub.onclick=()=>cloudAction(async()=>{if(!connected||!confirm('Avalda versioon '+v.name+' alates '+v.effectiveFrom+'?'))return;await cloud.publish(v);await loadVersions();renderVersions();$('cloud-status').textContent='Versioon avaldatud.';});row.append(label,b,pub);list.append(row);});
  renderPreview();
 }
 function renderPreview(){
@@ -122,8 +122,19 @@ const cloud=createCloud();
 let revision=null,connected=false,busy=false;
 function cloudButtons(){for(const id of ['cloud-load','cloud-logout'])$(id).disabled=busy||!connected;$('cloud-save').disabled=busy||!connected||revision===null;$('cloud-login').querySelector('button').disabled=busy||connected;}
 async function cloudAction(fn){if(busy)return;busy=true;cloudButtons();try{await fn();}catch(e){$('cloud-status').textContent=e.message;}finally{busy=false;cloudButtons();}}
-$('cloud-login').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{try{await cloud.login($('cloud-email').value,$('cloud-password').value);connected=true;$('cloud-status').textContent='Sisselogitud. Laadi serveri mustand enne salvestamist.';}finally{$('cloud-password').value='';}});};
+$('cloud-login').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{try{await cloud.login($('cloud-email').value,$('cloud-password').value);connected=true;await loadVersions();if(state)renderVersions();$('cloud-status').textContent='Sisselogitud. Laadi serveri mustand enne salvestamist.';}finally{$('cloud-password').value='';}});};
 $('cloud-load').onclick=()=>cloudAction(async()=>{if(!confirm('Asenda lehe praegune mustand serveri andmetega?'))return;const row=await cloud.load();state=row.data;revision=row.revision;if(row.events.length||revision>1)restoreEvents(row.events);reset();initLessons();resetLesson();render();$('cloud-status').textContent='Serveri mustand laaditud (rev '+revision+').';});
 $('cloud-save').onclick=()=>cloudAction(async()=>{if(!state||revision===null)return;if(inspectLessons(state).some(i=>['invalid','duplicate-slot'].includes(i.type)))throw Error('Paranda vigased või dubleerivad tunnid.');const row=await cloud.save(state,getEvents(),revision);revision=row.revision;$('cloud-status').textContent='Mustand serverisse salvestatud (rev '+revision+').';});
-$('cloud-logout').onclick=()=>cloudAction(async()=>{try{await cloud.logout();}finally{connected=false;revision=null;$('cloud-status').textContent='Välja logitud. Lehe kohalik mustand jääb alles kuni värskendamiseni.';}});
+$('cloud-logout').onclick=()=>cloudAction(async()=>{try{await cloud.logout();}finally{connected=false;revision=null;versions.splice(0);if(state)renderVersions();$('cloud-status').textContent='Välja logitud. Lehe kohalik mustand jääb alles kuni värskendamiseni.';}});
 cloudButtons();
+
+async function loadVersions(){
+ const [rows,pubs]=await Promise.all([cloud.versions(),cloud.publications()]);
+ const published=new Set(pubs.map(p=>p.version_id));
+ versions.splice(0,versions.length,...rows.map(v=>({id:v.id,name:v.name,effectiveFrom:v.effective_from,createdAt:v.created_at,data:{...v.data,events:v.events},status:published.has(v.id)?'published':'draft'})));
+}
+$('version-form').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{
+ if(!connected||!state||revision===null)throw Error('Logi sisse ja laadi serveri mustand.');
+ const v=effectiveSnapshot({...state,events:getEvents()},$('version-name').value,$('version-effective').value);
+ await cloud.createVersion(v);await loadVersions();$('version-name').value='';renderVersions();$('version-status').textContent='Versioon salvestatud serverisse. Avaldamiseks vajuta Avalda.';
+});};
