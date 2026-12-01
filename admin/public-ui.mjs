@@ -1,21 +1,120 @@
 import {publishedForDate} from './cloud.mjs';
-import {weeklyPreview} from './versions.mjs';
-import {eventsForWeek,isSchoolClosed,initialEvents} from './events.mjs';
-const $=id=>document.getElementById(id);
-$('date').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'}).format(new Date());
-let serial=0;
-async function render(){
- const n=++serial,date=$('date').value; $('status').textContent='Laadimine…';$('grid').replaceChildren();
- try{
- const dates=eventsForWeek([],date).map(d=>d.date);const rows=await Promise.all(dates.map(d=>publishedForDate(d)));const row=await publishedForDate(date);if(n!==serial)return;
- const seed=await fetch('./seed.json').then(r=>{if(!r.ok)throw Error('Algandmed puuduvad.');return r.json();});const data=row?.data??seed;if(n!==serial)return;
- const events=row?.events??initialEvents;
- const old=$('cls').value;$('cls').replaceChildren(...data.classes.map(c=>new Option(c+'. klass',c)));if(data.classes.includes(Number(old)))$('cls').value=old;
- const cls=Number($('cls').value),week=dates.map((d,i)=>({date:d,events:(rows[i]?.events??initialEvents).filter(e=>e.start<=d&&e.end>=d)})),grid=weeklyPreview(rows.map(r=>r?.data??seed),cls);
- $('status').textContent=row?row.name+' · kehtib alates '+row.effective_from:'Avaldatud versioon puudub; kuvatakse algne tunniplaan.';
- const table=document.createElement('table'),head=table.createTHead().insertRow();
- for(const [i,name] of ['Tund','E','T','K','N','R'].entries()){const th=document.createElement('th');th.textContent=name;if(i){const d=week[i-1];const note=document.createElement('small');note.textContent=d.date;th.append(note);for(const e of d.events){const el=document.createElement('small');el.textContent=e.name;th.append(el);}}head.append(th);}
- const body=table.createTBody();grid.forEach((period,i)=>{const tr=body.insertRow();tr.insertCell().textContent=i+1;period.forEach((l,j)=>{const td=tr.insertCell();if(isSchoolClosed(week[j].events,cls)){td.textContent='Õppetööd ei toimu';return;}if(!l)return;const title=document.createElement('strong');title.textContent=l.subject;const staff=document.createElement('small');staff.textContent=l.teachers.join(', ');const colors=l.colors.filter(c=>/^#[0-9a-f]{6}$/i.test(c));if(colors.length){td.style.background=colors.length===1?colors[0]:'linear-gradient(135deg, '+colors.map((c,i)=>c+' '+(i*100/colors.length)+'%, '+c+' '+((i+1)*100/colors.length)+'%').join(', ')+')';td.style.color='#111';title.style.background='rgba(255,255,255,.82)';staff.style.background='rgba(255,255,255,.82)';}td.append(title,staff);});});$('grid').append(table);
- }catch(e){if(n===serial)$('status').textContent=e.message;}
+import {initialEvents,eventsForWeek,isSchoolClosed,types} from './events.mjs';
+import {renderCell,times} from './lesson-cell.mjs';
+
+const $ = id => document.getElementById(id);
+const names = ['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede'];
+const tallinn = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'});
+const clock = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const seed = await fetch(new URL('./seed.json',import.meta.url)).then(r=>r.json());
+const original = JSON.parse($('plan-data').textContent);
+const pdf = URL.createObjectURL(new Blob([Uint8Array.from(atob(original.pdfBase64),c=>c.charCodeAt(0))],{type:'application/pdf'}));
+let mode='day', serial=0, week=[], selected=null;
+function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
+function options(id,all,values){
+  const el=$(id), previous=el.value;
+  el.replaceChildren(new Option(all,'all'),...values.map(([value,label])=>new Option(label,value)));
+  if([...el.options].some(o=>o.value===previous))el.value=previous;
 }
-$('date').onchange=render;$('cls').onchange=render;render();
+async function load(){
+  const date=$('date').value, request=++serial;
+  $('table').replaceChildren();$('now-line').hidden=true;week=[];selected=null;
+  if(!date)return;
+  $('status').textContent='Laadin avaldatud tunniplaani…';
+  try {
+    const dates=eventsForWeek([],date).map(d=>d.date);
+    const entries=await Promise.all([...new Set([...dates,date])].map(async day=>{
+      const row=await publishedForDate(day);
+      const data=row?.data??seed, events=row?.events??initialEvents;
+      return [day,{date:day,data,events,active:events.filter(e=>e.start<=day&&e.end>=day),name:row?.name??seed.title,published:Boolean(row),palette:new Map(data.teachers.map(t=>[t.name,t.color]))}];
+    }));
+    if(request!==serial)return;
+    const versions=new Map(entries);
+    week=dates.map(day=>versions.get(day));selected=versions.get(date);
+    redraw();
+  } catch(error){if(request===serial)$('status').textContent=error.message;}
+}
+function redraw(){
+  if(!selected)return;
+  const weekday=week.findIndex(d=>d.date===selected.date);
+  const sources=mode==='week'?week:[selected];
+  const classes=[...new Set(sources.flatMap(d=>d.data.classes))].sort((a,b)=>a-b);
+  const teachers=[...new Set(sources.flatMap(d=>d.data.teachers.map(t=>t.name)))].sort((a,b)=>a.localeCompare(b,'et'));
+  options('class','Kõik klassid',classes.map(c=>[c,c+'. klass']));
+  options('teacher','Kõik õpetajad',teachers.map(t=>[t,t]));
+  if(mode==='week'&&$('class').value==='all'&&$('teacher').value==='all')$('class').value=String(classes[0]);
+  const grade=Number($('class').value), teacher=$('teacher').value;
+  $('days').replaceChildren(...week.map((d,i)=>{
+    const button=node('button',names[i]);button.append(node('small',d.date));
+    if(d.date===selected.date)button.setAttribute('aria-current','date');
+    button.onclick=()=>{$('date').value=d.date;load();};return button;
+  }));
+  $('day').setAttribute('aria-pressed',mode==='day');$('week').setAttribute('aria-pressed',mode==='week');
+  $('title').textContent=(mode==='week'?'Nädal':names[weekday]??'Nädalavahetus')+' · '+(grade?grade+'. klass':'Kõik klassid');
+  $('subtitle').textContent=mode==='week'?week[0].date+' – '+week[4].date:selected.date;
+  $('plan-name').textContent=selected.name;
+  $('status').textContent=[selected.published?'Avaldatud tunniplaan':'Algne tunniplaan',...selected.active.map(e=>e.name)].join(' · ');
+  $('extra').textContent=selected.data.extraNote??'';
+  $('source-pdf').hidden=selected.published;$('source-pdf').href=pdf;
+  $('source-note').textContent=selected.published?selected.name:'Alus: '+original.sourceName;
+  $('calendar').replaceChildren(...Object.entries(types).map(([type,title])=>{
+    const section=document.createElement('section');section.append(node('h3',title));
+    for(const ev of selected.events.filter(e=>e.type===type)){
+      const row=node('div','');row.className='event';row.append(node('strong',ev.name),node('span',ev.start+(ev.start===ev.end?'':' – '+ev.end)));section.append(row);
+    }return section;
+  }));
+  const columns=mode==='week'?week.map((source,i)=>({source,day:i+1,grade,label:names[i]})):
+    classes.filter(c=>!grade||c===grade).map(c=>({source:selected,day:weekday+1,grade:c,label:c+'. klass'}));
+  const table=$('table');table.replaceChildren();table.style.setProperty('--table-min',Math.max(300,111+columns.length*110)+'px');
+  const header=table.createTHead().insertRow();header.append(node('th','Tund / aeg'));
+  for(const col of columns){const th=node('th',col.label);if(mode==='week')th.append(node('small',col.source.date));header.append(th);}
+  const body=table.createTBody();
+  for(let period=1;period<=8;period++){
+    const row=body.insertRow();row.dataset.lesson=period-1;
+    const th=node('th',period+'. tund');th.append(node('small',times[period-1]?.join('–')??'Aeg täpsustamisel'));row.append(th);
+    let populated=false;
+    for(const col of columns){
+      const td=row.insertCell();
+      if(isSchoolClosed(col.source.active,col.grade)){td.textContent='Õppetööd ei toimu';continue;}
+      for(const lesson of col.source.data.lessons.filter(l=>l.day===col.day&&l.period===period&&(!col.grade||l.class===col.grade)&&(teacher==='all'||l.teachers.includes(teacher)))){
+        if(isSchoolClosed(col.source.active,lesson.class))continue;
+        const el=col.grade?td:document.createElement('div');renderCell(el,lesson,col.source.palette);
+        if(!col.grade){el.prepend(node('small',lesson.class+'. klass'));td.append(el);}populated=true;
+      }
+    }
+    if(period===8&&!populated)row.remove();
+    if(period<times.length){
+      const recess=body.insertRow();recess.className='recess';recess.dataset.recess=period-1;
+      recess.append(node('th','Vahetund'));const td=recess.insertCell();td.colSpan=columns.length;td.textContent=times[period-1][1]+'–'+times[period][0];
+    }
+  }
+  tick();
+}
+function tick(){
+  const now=new Date(),date=tallinn.format(now),time=clock.format(now),line=$('now-line');
+  $('clock').textContent='Tallinn · '+date+' · '+time.slice(0,5);line.hidden=true;
+  const index=week.findIndex(d=>d.date===date);
+  if(index<0||(mode==='day'&&selected?.date!==date)||isSchoolClosed(week[index].active,Number($('class').value)))return;
+  const seconds=s=>s.split(':').reduce((n,v,i)=>n+Number(v)*[3600,60,1][i],0);
+  const t=seconds(time);
+  for(const [i,[start,end]] of times.entries()){
+    if(t<seconds(start))return;
+    const lesson=t<seconds(end), finish=lesson?end:times[i+1]?.[0];
+    if(!finish||t>=seconds(finish))continue;
+    const row=$('table').querySelector('[data-'+(lesson?'lesson':'recess')+'="'+i+'"]');
+    if(!row)return;
+    const host=$('timeline-table').getBoundingClientRect(),rect=row.getBoundingClientRect();
+    const cell=mode==='week'?(lesson?row.cells[index+1]:$('table').tHead.rows[0].cells[index+1]):$('table');
+    const horizontal=cell.getBoundingClientRect(),from=seconds(lesson?start:end);
+    line.style.top=rect.top-host.top+rect.height*(t-from)/(seconds(finish)-from)+'px';
+    line.style.left=horizontal.left-host.left+'px';line.style.width=horizontal.width+'px';
+    $('now-label').textContent=time.slice(0,5);line.hidden=false;return;
+  }
+}
+$('date').onchange=load;
+$('class').onchange=()=>{if($('class').value==='all'&&$('teacher').value==='all')mode='day';redraw();};
+$('teacher').onchange=redraw;
+for(const view of ['day','week'])$(view).onclick=()=>{mode=view;redraw();};
+$('today').onclick=()=>{$('date').value=tallinn.format(new Date());load();};
+$('reset-view').onclick=()=>{mode='day';$('teacher').value='all';$('class').value='all';$('today').click();};
+$('date').value=tallinn.format(new Date());load();setInterval(tick,1000);

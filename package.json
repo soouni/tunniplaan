@@ -6,6 +6,10 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test-import.mjs && node test-export.mjs"
+    "test": "node test-import.mjs && node test-export.mjs",
+    "test:browser": "node test-browser.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
   }
 }

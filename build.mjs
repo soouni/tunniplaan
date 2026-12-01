@@ -1,5 +1,4 @@
 import fs from 'node:fs';import {build} from 'esbuild';
-const p=JSON.parse(fs.readFileSync('package.json'));p.private=true;p.scripts={build:'node build.mjs',test:'node test-import.mjs && node test-export.mjs'};fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
 const workerText={name:'worker-text',setup(b){b.onLoad({filter:/pdf\.worker\.min\.mjs$/},args=>({contents:fs.readFileSync(args.path,'utf8'),loader:'text'}))}};
 await build({entryPoints:['export.mjs'],outfile:'export-built.mjs',bundle:true,platform:'node',format:'esm',loader:{'.html':'text'}});
 const {exportHTML}=await import('./export-built.mjs?build='+Date.now());
@@ -15,6 +14,9 @@ fs.cpSync('admin','dist/admin',{recursive:true,filter:p=>!p.endsWith('.test.mjs'
 await build({entryPoints:['admin/pdf-reader.mjs'],outfile:'dist/admin/pdf-reader-built.mjs',bundle:true,minify:true,format:'esm',target:'es2022',platform:'browser',plugins:[workerText],external:['node:*'],legalComments:'inline'});
 
 // Preserve the maintained teacher-coloured public timetable, not the legacy export template.
-fs.copyFileSync('index.html','dist/index.html');
+const publicSource=fs.readFileSync('index.html','utf8');
+const scriptStart=publicSource.indexOf('<script>\nconst planData=');
+if(scriptStart<0)throw Error('Avaliku tunniplaani mallist puudub rakenduse skript.');
+fs.writeFileSync('dist/index.html',publicSource.slice(0,scriptStart)+'<script type="module" src="./admin/public-ui.mjs"></script></body></html>');
 fs.copyFileSync('teacher-colors.json','dist/teacher-colors.json');
 fs.copyFileSync('varviproov.html','dist/varviproov.html');

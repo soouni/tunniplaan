@@ -20,6 +20,16 @@ jobs:
         run: node --test admin/*.test.mjs
       - name: Build full application
         run: npm ci && npm run build && npm test
+      - name: Check desktop and mobile editor and public timetable
+        run: |
+          npx playwright-core install --with-deps chromium --only-shell
+          npm run test:browser
+      - name: Upload editor comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: halliste-screenshots
+          path: screenshots/
       - name: Upload isolated test build
         uses: actions/upload-artifact@v4
         with:

@@ -42,3 +42,21 @@ test('logout clears bearer even when server rejects request',async()=>{
  await assert.rejects(cloud.load(),/403/);
  assert.equal(m.calls[3].headers.Authorization,undefined);
 });
+
+test('admin session loads, saves with a revision, creates a version and publishes it',async()=>{
+ const data={classes:[1],teachers:[],lessons:[]};
+ const m=mock([200,{access_token:'session'}],[200,[{user_id:'admin'}]],
+   [200,[{data,revision:7,events:[]}]],[200,[{data,revision:8}]],
+   [201,[{id:'v1'}]],[201,[{version_id:'v1'}]]);
+ const cloud=createCloud(m.fetcher);
+ await cloud.login('admin@example.invalid','test');
+ const draft=await cloud.load();
+ assert.equal((await cloud.save(draft.data,[],draft.revision)).revision,8);
+ const version={name:'Nädal',effectiveFrom:'2026-12-07',data};
+ const {id}=await cloud.createVersion(version);
+ await cloud.publish({...version,id});
+ assert.match(m.calls[3].url,/revision=eq.7/);
+ assert.equal(JSON.parse(m.calls[4].body).effective_from,'2026-12-07');
+ assert.equal(JSON.parse(m.calls[5].body).version_id,'v1');
+ assert.ok(m.calls.slice(1).every(call=>call.headers.Authorization==='Bearer session'));
+});

@@ -13,7 +13,7 @@ export function preview(data, cls) {
   const colors = new Map(data.teachers.map(t=>[t.name,t.color]));
   return Array.from({length:8},(_,p)=>Array.from({length:5},(_,d)=>{
     const l=data.lessons.find(l=>l.class===cls&&l.day===d+1&&l.period===p+1);
-    return l ? {subject:l.subject,teachers:[...l.teachers],colors:l.teachers.map(n=>colors.get(n)||null)} : null;
+    return l ? {subject:l.subject,unverifiedTeacherLabels:l.unverifiedTeacherLabels,teachers:[...l.teachers],colors:l.teachers.map(n=>colors.get(n)||null)} : null;
   }));
 }
 
