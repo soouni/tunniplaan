@@ -3,7 +3,7 @@ import {matrixToImport} from './pdf-bridge.mjs';
 import {catalog,renameSubject} from './catalog.mjs';
 import {updateTeacher,removeTeacher,teacherKey} from './teachers.mjs';
 import {inspectLessons,editLesson,removeLesson} from './lesson-model.mjs';
-import {effectiveSnapshot,restore,preview} from './versions.mjs';
+import {effectiveSnapshot,restore,preview,versionForDate} from './versions.mjs';
 import {prepareImport} from './import-model.mjs';
 const versions=[];
 const $=id=>document.getElementById(id);
@@ -86,13 +86,21 @@ $('lesson-cancel').onclick=resetLesson;
 $('lesson-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{const lesson={...(lessonEditing===null?{}:state.lessons[lessonEditing]),class:Number($('lesson-class').value),day:Number($('lesson-day').value),period:Number($('lesson-period').value),subject:$('lesson-subject').value.trim(),teachers:[...$('lesson-teachers').selectedOptions].map(o=>o.value),reviewRequired:$('lesson-review').checked};state=editLesson(state,lessonEditing??state.lessons.length,lesson).data;$('filter-class').value=lesson.class;$('filter-day').value=lesson.day;resetLesson();render();}catch(e){$('lesson-error').textContent=e.message==='Invalid or occupied slot'?'Tunnilahter on vigane või juba hõivatud.':e.message;}};
 
 function renderVersions(){
- options('preview-version',[['','Praegune mustand'],...versions.map((v,i)=>[String(i),v.name])]);
+ options('preview-version',[['','Praegune mustand'],['date','Kuupäevapõhine mustandi eelvaade'],...versions.map((v,i)=>[String(i),v.name])]);
  const list=$('version-list');list.replaceChildren();
  versions.forEach((v,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=v.name+' · Kehtib alates '+v.effectiveFrom+' · '+new Date(v.createdAt).toLocaleString('et-EE');const b=document.createElement('button');b.textContent='Taasta mustandiks';b.onclick=()=>{if(!confirm('Asenda praegune mustand selle versiooniga?'))return;state=restore(v);if(Array.isArray(state.events))restoreEvents(state.events);reset();initLessons();resetLesson();render();$('version-status').textContent='Mustand taastatud.';};row.append(label,b);list.append(row);});
  renderPreview();
 }
 function renderPreview(){
- const selected=$('preview-version').value;const data=selected===''?state:versions[Number(selected)].data;
+ const selected=$('preview-version').value;
+ const dateInput=$('preview-date');dateInput.disabled=selected!=='date';
+ let version=null;
+ if(selected==='date'){
+  try{version=versionForDate(versions,dateInput.value,{publishedOnly:false});}catch(e){$('preview-status').textContent=e.message;$('week-preview').replaceChildren();return;}
+  if(!version){$('preview-status').textContent='Selleks kuupäevaks pole salvestatud versiooni.';$('week-preview').replaceChildren();return;}
+ }else if(selected!=='')version=versions[Number(selected)];
+ const data=version?version.data:state;
+ $('preview-status').textContent=version?'Mustandi eelvaade: '+version.name+' · kehtib alates '+version.effectiveFrom:'Praegune mustand. Avalikku vaadet ei muudeta.';
  options('preview-class',data.classes.map(c=>[c,c+'. klass']));
  const grid=preview(data,Number($('preview-class').value));const table=document.createElement('table');
  const head=table.createTHead().insertRow();for(const name of ['Tund',...days]){const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);}
@@ -101,8 +109,8 @@ function renderPreview(){
 }
 $('version-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{versions.push(effectiveSnapshot({...state,events:getEvents()},$('version-name').value,$('version-effective').value));$('version-name').value='';$('preview-version').value='';renderVersions();$('preview-version').value=String(versions.length-1);renderPreview();$('version-status').textContent='Versioon salvestatud lehe mällu.';}catch(e){$('version-status').textContent=e.message;}};
 $('preview-form').onsubmit=e=>e.preventDefault();
-for(const id of ['preview-version','preview-class'])$(id).onchange=()=>{if(state)renderPreview();};
+for(const id of ['preview-version','preview-class','preview-date'])$(id).onchange=()=>{if(state)renderPreview();};
 let pendingImport=null,importSerial=0;
 $('import-file').onchange=async()=>{const serial=++importSerial;pendingImport=null;$('import-apply').disabled=true;const file=$('import-file').files[0];if(!file||!state)return;try{if(file.size>1000000)throw Error('Fail on liiga suur.');const parsed=JSON.parse(await file.text());const raw=Array.isArray(parsed?.schedule)?matrixToImport(parsed):parsed;if(serial!==importSerial)return;const result=prepareImport(state,raw);pendingImport=raw;$('import-status').textContent=result.data.lessons.length+' tunnilahtrit; '+result.issues.length+' kontrollimärkust. Praegune mustand: '+state.lessons.length+' tunnilahtrit.';$('import-apply').disabled=false;}catch(e){if(serial===importSerial)$('import-status').textContent=e.message;}};
 $('import-apply').onclick=()=>{if(!pendingImport||!state)return;try{const result=prepareImport(state,pendingImport);if(!confirm('Asenda kõik mustandi tunnid?'))return;state=result.data;pendingImport=null;$('import-apply').disabled=true;$('import-file').value='';resetLesson();render();$('import-status').textContent='Import tehtud ainult mustandisse.';}catch(e){$('import-status').textContent=e.message;}};
-try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=await response.json();initLessons();$('version-form').querySelector('[type=submit]').disabled=false;render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
+try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=await response.json();$('preview-date').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'}).format(new Date());initLessons();$('version-form').querySelector('[type=submit]').disabled=false;render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
