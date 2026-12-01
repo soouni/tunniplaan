@@ -15,11 +15,15 @@ try {
   await fs.mkdir('screenshots',{recursive:true});
   // Exercise the administrator workflow without writing a test version to the school's database.
   const adminPage=await browser.newPage();
+  adminPage.setDefaultTimeout(15000);
+  adminPage.on('pageerror',error=>console.error('Haldusvaade',error.message));
+  adminPage.on('console',message=>{if(message.type()==='error')console.error(message.text());});
   let draft={data:structuredClone(seed),revision:1,events:[]};
   let savedVersion=null,publication=null;
   adminPage.on('dialog',dialog=>dialog.accept());
   await adminPage.route('https://vmfenaobchwqmzkvjbaz.supabase.co/**',async route=>{
     const req=route.request(),path=new URL(req.url()).pathname,method=req.method();
+    console.log(method,path);
     let result=[];
     if(path==='/auth/v1/token')result={access_token:'test-session'};
     else if(path.endsWith('/schedule_admins'))result=[{user_id:'test-admin'}];
