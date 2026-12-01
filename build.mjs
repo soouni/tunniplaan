@@ -12,3 +12,8 @@ console.log('Built index.html and uuenda.html (all code bundled, no CDN).');
 // Include the admin application in build output; never overwrite the existing public page.
 fs.cpSync('admin','dist/admin',{recursive:true,filter:p=>!p.endsWith('.test.mjs')});
 await build({entryPoints:['admin/pdf-reader.mjs'],outfile:'dist/admin/pdf-reader-built.mjs',bundle:true,minify:true,format:'esm',target:'es2022',platform:'browser',plugins:[workerText],external:['node:*'],legalComments:'inline'});
+
+// Preserve the maintained teacher-coloured public timetable, not the legacy export template.
+fs.copyFileSync('index.html','dist/index.html');
+fs.copyFileSync('teacher-colors.json','dist/teacher-colors.json');
+fs.copyFileSync('varviproov.html','dist/varviproov.html');
