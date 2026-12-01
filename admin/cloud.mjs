@@ -22,6 +22,10 @@ export function createCloud(fetcher=globalThis.fetch){
    }catch(e){token=null;throw e;}
   },
   async logout(){try{if(token)await request('/auth/v1/logout',{method:'POST'});}finally{token=null;}},
+  async versions(){return request('/rest/v1/schedule_versions?select=*&order=created_at.asc');},
+  async publications(){return request('/rest/v1/schedule_publications?select=version_id');},
+  async createVersion(v){const rows=await request('/rest/v1/schedule_versions',{method:'POST',prefer:'return=representation',body:{name:v.name,effective_from:v.effectiveFrom,data:v.data,events:v.data.events??[]}});return rows[0];},
+  async publish(v){return request('/rest/v1/schedule_publications',{method:'POST',prefer:'return=representation',body:{version_id:v.id,name:v.name,effective_from:v.effectiveFrom,data:v.data,events:v.data.events??[]}});},
   async load(){const rows=await request('/rest/v1/schedule_drafts?id=eq.'+id+'&select=*');if(rows.length!==1)throw Error('Mustand puudub või ligipääs keelatud.');return rows[0];},
   async save(data,events,revision){
    if(!Number.isSafeInteger(revision)||revision<1)throw Error('Vigane versiooninumber.');
