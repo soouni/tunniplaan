@@ -32,3 +32,10 @@ export function versionForDate(versions,date,{publishedOnly=true}={}){
  const candidates=versions.filter(v=>v.effectiveFrom&&v.effectiveFrom<=date&&(!publishedOnly||v.status==='published'));
  return candidates.reduce((best,v)=>!best||v.effectiveFrom>best.effectiveFrom||(v.effectiveFrom===best.effectiveFrom&&v.createdAt>best.createdAt)?v:best,null);
 }
+
+// Each weekday may have a different published version. Missing classes are empty, not errors.
+export function weeklyPreview(days,cls){
+ if(!Array.isArray(days)||days.length!==5)throw Error('Oodatud on viis päeva.');
+ const grids=days.map(data=>data.classes.includes(cls)?preview(data,cls):null);
+ return Array.from({length:8},(_,p)=>grids.map((grid,d)=>grid?.[p][d]??null));
+}
