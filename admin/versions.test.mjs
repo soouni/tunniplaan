@@ -27,3 +27,11 @@ test('latest creation wins same effective date',()=>{
  assert.equal(versionForDate([b,a],'2027-01-01'),b);
 });
 test('invalid lookup date rejected',()=>assert.throws(()=>versionForDate([],'2027-02-30')));
+
+import {weeklyPreview} from './versions.mjs';
+test('weekly preview handles a class introduced midweek',()=>{
+ const old={classes:[1],teachers:[],lessons:[]};
+ const next={classes:[1,2],teachers:[],lessons:[{class:2,day:3,period:1,subject:'Matemaatika',teachers:[]}]};
+ const grid=weeklyPreview([old,old,next,next,next],2);
+ assert.equal(grid.length,8);assert.equal(grid[0][0],null);assert.equal(grid[0][2].subject,'Matemaatika');assert.equal(grid[0][3],null);
+});
