@@ -81,7 +81,8 @@ try {
   assert.equal(publication.data.extraNote,'Kontrollitud märkus');
   await adminPage.close();
   for(const width of [1440,390]){
-    let page=await browser.newPage({viewport:{width,height:900}});
+    const context=await browser.newContext({viewport:{width,height:900}});
+    let page=await context.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(url+'/uuenda.html');
@@ -100,9 +101,8 @@ try {
     await page.screenshot({path:'screenshots/haldus-'+width+'.png'});
     await page.locator('#edit-table textarea').first().fill('Kontrolltund');
     await page.locator('#show-preview').click();
-    await page.frameLocator('#preview').getByText('Kontrolltund',{exact:true}).first().waitFor({state:'attached',timeout:3000}).catch(async()=>{
-      assert.match(await page.locator('#preview').getAttribute('srcdoc'),/Kontrolltund/);
-    });
+    assert.ok(await page.locator('#preview').isVisible());
+    assert.match(await page.locator('#preview').getAttribute('srcdoc'),/Kontrolltund/);
     const details=page.locator('details').filter({has:page.getByText('Mustandid ja avaldamine',{exact:true})});
     await details.locator('summary').click();
     const [draftPage]=await Promise.all([page.waitForEvent('popup'),details.locator('a').click()]);
@@ -149,7 +149,7 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Avalik vaade ületab ekraani laiust');
     await page.screenshot({path:'screenshots/avalik-'+width+'.png'});
     assert.deepEqual(errors,[]);
-    await page.close();
+    await context.close();
   }
 } finally {
   await browser?.close();
