@@ -82,6 +82,8 @@ try {
   await adminPage.close();
   for(const width of [1440,390]){
     const context=await browser.newContext({viewport:{width,height:900}});
+    context.setDefaultTimeout(20000);
+    context.on('dialog',dialog=>dialog.accept());
     let page=await context.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -136,7 +138,6 @@ try {
       await route.fulfill({json:date>='2026-12-02'?[{name:'Uus nädal',data:changed,events:[]}]:[]});
     });
     // The previous checks deliberately leave an unsaved draft in memory.
-    page.on('dialog',dialog=>dialog.accept());
     await page.goto(url);
     await page.locator('#date').fill('2026-12-01');
     await page.locator('#date').dispatchEvent('change');
