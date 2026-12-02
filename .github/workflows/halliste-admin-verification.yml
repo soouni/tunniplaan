@@ -18,6 +18,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Admin module syntax checks
+        run: |
+          for f in admin/*.mjs; do node --check "$f" || exit 1; done
+      - name: Admin unit tests
+        run: node --test admin/*.test.mjs
       - run: npm test
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
