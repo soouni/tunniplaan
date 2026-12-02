@@ -11,6 +11,11 @@ console.log('Built index.html and uuenda.html (all code bundled, no CDN).');
 // Include the admin application in build output; never overwrite the existing public page.
 fs.copyFileSync('base.css','dist/base.css');
 fs.cpSync('admin','dist/admin',{recursive:true,filter:p=>!p.endsWith('.test.mjs')});
+// Use the original editor template and bundle for the administrator entry point.
+const adminEditor=html
+  .replace('<a href="index.html" target="_blank"', '<a href="../index.html" target="_blank"')
+  .replace('<footer>Muutmistööriist', '<details><summary>Mustandid ja avaldamine</summary><div class="panel"><a href="./mustandid.html" target="_blank" rel="noopener">Ava mustandite, õpetajate ja versioonide haldus ↗</a></div></details><footer>Muutmistööriist');
+fs.writeFileSync('dist/admin/index.html',adminEditor);
 await build({entryPoints:['admin/pdf-reader.mjs'],outfile:'dist/admin/pdf-reader-built.mjs',bundle:true,minify:true,format:'esm',target:'es2022',platform:'browser',plugins:[workerText],external:['node:*'],legalComments:'inline'});
 
 // Preserve the maintained teacher-coloured public timetable, not the legacy export template.
