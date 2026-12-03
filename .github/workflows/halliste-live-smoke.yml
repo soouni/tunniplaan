@@ -1,0 +1,20 @@
+name: Halliste deployed smoke
+on:
+  push:
+    branches: [halliste-admin]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check deployed test pages
+        run: |
+          set -eu
+          base=https://soouni.github.io/tunniplaan/test
+          for page in index.html editor.html; do
+            curl --fail --silent --show-error --location --retry 3 --max-time 30 "$base/$page" -o "$page"
+            grep -Eiq '<html|<!doctype html' "$page"
+          done
