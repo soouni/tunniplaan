@@ -76,7 +76,7 @@ function renderDayReview(){
  if(!nav){
   nav=document.createElement('nav');nav.id='review-days';nav.className='days';nav.setAttribute('aria-label','Kontrollitav nädalapäev');
   $('draft-grid').before(nav);
-  const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.id='checked';label.append(check,document.createTextNode(' Kontrollisin selle päeva kõik klassid, rühmatunnid ja tühjad lahtrid.'));
+  const label=document.createElement('label');label.className='confirm';const check=document.createElement('input');check.type='checkbox';check.id='checked';label.append(check,document.createTextNode(' Kontrollisin selle päeva kõik klassid, rühmatunnid ja tühjad lahtrid.'));
   const progress=document.createElement('p');progress.id='review-progress';progress.setAttribute('role','status');
   $('draft-grid').after(label,progress);
   check.onchange=()=>{const day=Number($('filter-day').value);if(check.checked)reviewedDays.set(day,daySignature(day));else reviewedDays.delete(day);renderDayReview();};
@@ -137,7 +137,7 @@ function renderLessons(){
  for(const {l,i} of rows){
  const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=l.period+'. '+l.subject+' — '+(l.teachers.join(', ')||'õpetaja määramata');
  const flags=issues.filter(x=>x.index===i||x.indices?.includes(i));if(flags.length){const note=document.createElement('span');note.className='muted';note.textContent=[...new Set(flags.map(x=>labels[x.type]))].join(', ');row.append(label,note);}else row.append(label);
- const edit=document.createElement('button');edit.textContent='Muuda';edit.onclick=()=>{lessonEditing=i;$('lesson-title').textContent='Muuda tundi';$('lesson-class').value=l.class;$('lesson-day').value=l.day;$('lesson-period').value=l.period;$('lesson-subject').value=l.subject;$('lesson-review').checked=!!l.reviewRequired;for(const o of $('lesson-teachers').options)o.selected=l.teachers.includes(o.value);$('lesson-subject').focus();};
+ const edit=document.createElement('button');edit.textContent='Muuda';edit.onclick=()=>{resetLesson();lessonEditing=i;$('lesson-title').textContent='Muuda tundi';$('lesson-class').value=l.class;$('lesson-day').value=l.day;$('lesson-period').value=l.period;$('lesson-subject').value=l.subject;$('lesson-review').checked=!!l.reviewRequired;for(const o of $('lesson-teachers').options)o.selected=l.teachers.includes(o.value);$('lesson-subject').focus();};
  const del=document.createElement('button');del.textContent='Kustuta';del.onclick=()=>{if(!confirm('Eemalda tund mustandist?'))return;state=removeLesson(state,i);resetLesson();render();};row.append(edit,del);list.append(row);
  }if(!rows.length)list.textContent='Sellel päeval tunde ei ole.';renderDraftGrid();
 }
