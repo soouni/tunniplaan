@@ -24,3 +24,11 @@ jobs:
             curl --fail --silent --show-error --location --retry 3 --max-time 30 "$base/$asset" -o /tmp/halliste-asset
             test -s /tmp/halliste-asset
           done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Read-only browser check of deployed pages
+        run: node test-live-browser.mjs
