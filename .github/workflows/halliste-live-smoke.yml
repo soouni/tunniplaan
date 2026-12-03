@@ -14,7 +14,13 @@ jobs:
         run: |
           set -eu
           base=https://soouni.github.io/tunniplaan/test
-          for page in index.html editor.html; do
-            curl --fail --silent --show-error --location --retry 3 --max-time 30 "$base/$page" -o "$page"
-            grep -Eiq '<html|<!doctype html' "$page"
+          for page in index.html uuenda.html admin/index.html; do
+            echo "Checking $base/$page"
+            curl --fail --silent --show-error --location --retry 3 --max-time 30 "$base/$page" -o /tmp/halliste-page.html
+            grep -Eiq '<html|<!doctype html' /tmp/halliste-page.html
+          done
+          for asset in admin/public-ui.mjs admin/pdf-reader-built.mjs teacher-colors.json; do
+            echo "Checking $base/$asset"
+            curl --fail --silent --show-error --location --retry 3 --max-time 30 "$base/$asset" -o /tmp/halliste-asset
+            test -s /tmp/halliste-asset
           done
