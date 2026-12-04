@@ -113,7 +113,7 @@ function renderDraftGrid(){
  const row=body.insertRow(),th=document.createElement('th');th.textContent=period+'. tund';const time=document.createElement('small');time.textContent=times[period-1]?.join('–')||'Aeg täpsustamisel';th.append(time);row.append(th);
  for(const cls of classes){const td=row.insertCell(),i=state.lessons.findIndex(l=>l.class===cls&&l.day===day&&l.period===period),l=state.lessons[i];if(filter&&(!l||!l.teachers.includes(filter)))continue;
  const b=document.createElement('button');b.type='button';b.textContent=l?.subject||'＋';b.style.background='#edf3f8';
- if(l)renderCell(b,l,colors);
+ if(l){renderCell(b,l,colors);td.style.background=b.style.background;b.style.background='transparent';}
  b.onclick=()=>{resetLesson();
  const editRow=table.insertRow(row.rowIndex+1);editRow.className='inline-editor';
  const cell=editRow.insertCell();cell.colSpan=classes.length+1;cell.append($('lesson-editor'));
