@@ -105,6 +105,10 @@ try {
     assert.ok(await page.locator('#checked').isDisabled());
     await page.locator('#grid-teacher').selectOption('Andres Savi');
     assert.ok(await page.locator('#draft-grid button').count()<8);
+    const filteredRows=await page.locator('#lesson-list .name').allTextContents();
+    const selectedDay=Number(await page.locator('#filter-day').inputValue());
+    assert.equal(filteredRows.length,seed.lessons.filter(l=>l.class===1&&l.day===selectedDay&&l.teachers.includes('Andres Savi')).length);
+    assert.ok(filteredRows.every(row=>row.includes('Andres Savi')));
     await page.locator('#grid-teacher').selectOption('');
     await page.locator('#draft-grid button').first().click();
     await page.locator('#lesson-subject').fill('Kontrolltund');
