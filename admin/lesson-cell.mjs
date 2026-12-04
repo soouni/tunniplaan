@@ -37,6 +37,7 @@ export function renderCell(element, lesson, palette) {
   const colors = lesson.teachers.map(name => palette.get(name))
     .filter(color => /^#[0-9a-f]{6}$/i.test(color))
     .map(color => '#'+[1,3,5].map(i => Math.round(parseInt(color.slice(i,i+2),16)*.43+255*.57).toString(16).padStart(2,'0')).join(''));
+  element.style.background = '';
   if (colors.length === 1) element.style.background = colors[0];
   if (colors.length > 1) {
     const stops = colors.map((color,i) => color+' '+i*100/colors.length+'% '+(i+1)*100/colors.length+'%');
