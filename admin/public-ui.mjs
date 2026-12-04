@@ -111,9 +111,9 @@ function tick(){
     const horizontal=cell.getBoundingClientRect(),from=seconds(lesson?start:end);
     line.style.top=rect.top-host.top+rect.height*(t-from)/(seconds(finish)-from)+'px';
     const timeCell=row.cells[0].getBoundingClientRect();
-    const start=mode==='week'?horizontal.left:timeCell.right;
-    line.style.left=start-host.left+'px';line.style.width=Math.max(0,horizontal.right-start)+'px';
-    line.style.setProperty('--clock-left',timeCell.left-start+'px');
+    const lineLeft=mode==='week'?horizontal.left:timeCell.right;
+    line.style.left=lineLeft-host.left+'px';line.style.width=Math.max(0,horizontal.right-lineLeft)+'px';
+    line.style.setProperty('--clock-left',timeCell.left-lineLeft+'px');
     $('now-label').textContent=time.slice(0,5);line.hidden=false;return;
   }
 }
