@@ -122,7 +122,7 @@ function renderDraftGrid(){
  }
  $('draft-grid').replaceChildren(table);renderDayReview();
 }
-$('grid-teacher').onchange=()=>{if(state)renderDraftGrid();};
+$('grid-teacher').onchange=()=>{if(state){resetLesson();renderLessons();}};
 function renderLessons(){
  const selected=new Set([...$('lesson-teachers').selectedOptions].map(o=>o.value));
  const names=new Set(state.teachers.map(t=>t.name));for(const l of state.lessons)for(const n of l.teachers)names.add(n);
@@ -132,8 +132,8 @@ function renderLessons(){
  const counts={};for(const i of issues)counts[i.type]=(counts[i.type]||0)+1;
  $('lesson-issues').textContent=issues.length?Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · '):'Kontrollimärkusi ei ole.';
  const list=$('lesson-list');list.replaceChildren();
- const cls=Number($('filter-class').value),day=Number($('filter-day').value);
- const rows=state.lessons.map((l,i)=>({l,i})).filter(({l})=>(!cls||l.class===cls)&&l.day===day).sort((a,b)=>a.l.period-b.l.period);
+ const cls=Number($('filter-class').value),day=Number($('filter-day').value),teacher=$('grid-teacher').value;
+ const rows=state.lessons.map((l,i)=>({l,i})).filter(({l})=>(!cls||l.class===cls)&&l.day===day&&(!teacher||l.teachers.includes(teacher))).sort((a,b)=>a.l.period-b.l.period);
  for(const {l,i} of rows){
  const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=l.period+'. '+l.subject+' — '+(l.teachers.join(', ')||'õpetaja määramata');
  const flags=issues.filter(x=>x.index===i||x.indices?.includes(i));if(flags.length){const note=document.createElement('span');note.className='muted';note.textContent=[...new Set(flags.map(x=>labels[x.type]))].join(', ');row.append(label,note);}else row.append(label);
