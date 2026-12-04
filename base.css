@@ -11,9 +11,13 @@ td.current-slot{box-shadow:inset 0 0 0 3px #1676d2;background:#e6f2ff;color:#123
 .timeline-table{position:relative;width:100%}
 .now-line{position:absolute;z-index:4;height:3px;background:#0869d7;pointer-events:none;transform:translateY(-50%);box-shadow:0 0 0 1px #ffffff70}
 .now-line[hidden]{display:none}
-.now-line span{position:absolute;left:8px;top:0;transform:translateY(-50%);padding:3px 7px;background:#0869d7;color:white;border:1px solid white;border-radius:5px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 1px 3px #14395926}
+.now-line span{position:absolute;left:var(--clock-left,0px);top:0;transform:translateY(-50%);padding:3px 7px;background:#0869d7;color:white;border:1px solid white;border-radius:5px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 1px 3px #14395926}
 tr.recess th,tr.recess td{height:26px;padding:4px 10px;font-size:12px;line-height:17px;background:#f1f6fa;color:#60778a;vertical-align:middle}
 tr.recess th{font-weight:400;white-space:nowrap}
 tr.now td{box-shadow:none;background:#eaf4ff}
 tr.now td.club{background:#e8edff}
 @media(prefers-reduced-motion:no-preference){.now-line{transition:top .8s linear}}
+
+/* Reserve the left edge of the time column for the live clock. */
+.timeline-table #table th:first-child{width:162px;min-width:162px}
+.timeline-table #table tbody tr>th:first-child{padding-left:58px}
