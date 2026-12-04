@@ -138,12 +138,27 @@ try {
       await route.fulfill({json:date>='2026-12-02'?[{name:'Uus nädal',data:changed,events:[]}]:[]});
     });
     // The previous checks deliberately leave an unsaved draft in memory.
+    await page.clock.setFixedTime(new Date('2026-12-01T09:20:00Z'));
     await page.goto(url);
     await page.locator('#date').fill('2026-12-01');
     await page.locator('#date').dispatchEvent('change');
     await page.waitForFunction(()=>document.querySelector('#subtitle').textContent==='2026-12-01');
+    const checkClock=async()=>{
+      await page.locator('#now-label').waitFor();
+      const bounds=await page.evaluate(()=>{
+        const label=document.querySelector('#now-label').getBoundingClientRect();
+        const header=document.querySelector('#table tr[data-lesson="3"] th');
+        const text=document.createRange();text.selectNodeContents(header);
+        return {offset:label.left-header.getBoundingClientRect().left,gap:text.getBoundingClientRect().left-label.right};
+      });
+      assert.ok(Math.abs(bounds.offset)<1 && bounds.gap>0,JSON.stringify(bounds));
+    };
+    await checkClock();
+    await page.locator('#table tr[data-lesson="3"]').scrollIntoViewIfNeeded();
+    await page.screenshot({path:'screenshots/kell-'+width+'.png'});
     await page.locator('#week').click();
     await page.locator('#class').selectOption('1');
+    await checkClock();
     const cells=page.locator('#table tr[data-lesson="0"] td');
     assert.doesNotMatch(await cells.nth(1).textContent(),/Avaldatud tund/);
     assert.match(await cells.nth(2).textContent(),/Avaldatud tund/);

@@ -68,7 +68,7 @@ function redraw(){
   }));
   const columns=mode==='week'?week.map((source,i)=>({source,day:i+1,grade,label:names[i]})):
     classes.filter(c=>!grade||c===grade).map(c=>({source:selected,day:weekday+1,grade:c,label:c+'. klass'}));
-  const table=$('table');table.replaceChildren();table.style.setProperty('--table-min',Math.max(300,111+columns.length*110)+'px');
+  const table=$('table');table.replaceChildren();table.style.setProperty('--table-min',Math.max(300,162+columns.length*110)+'px');
   const header=table.createTHead().insertRow();header.append(node('th','Tund / aeg'));
   for(const col of columns){const th=node('th',col.label);if(mode==='week')th.append(node('small',col.source.date));header.append(th);}
   const body=table.createTBody();
@@ -110,7 +110,10 @@ function tick(){
     const cell=mode==='week'?(lesson?row.cells[index+1]:$('table').tHead.rows[0].cells[index+1]):$('table');
     const horizontal=cell.getBoundingClientRect(),from=seconds(lesson?start:end);
     line.style.top=rect.top-host.top+rect.height*(t-from)/(seconds(finish)-from)+'px';
-    line.style.left=horizontal.left-host.left+'px';line.style.width=horizontal.width+'px';
+    const timeCell=row.cells[0].getBoundingClientRect();
+    const start=mode==='week'?horizontal.left:timeCell.right;
+    line.style.left=start-host.left+'px';line.style.width=Math.max(0,horizontal.right-start)+'px';
+    line.style.setProperty('--clock-left',timeCell.left-start+'px');
     $('now-label').textContent=time.slice(0,5);line.hidden=false;return;
   }
 }
@@ -121,3 +124,6 @@ for(const view of ['day','week'])$(view).onclick=()=>{mode=view;redraw();};
 $('today').onclick=()=>{$('date').value=tallinn.format(new Date());load();};
 $('reset-view').onclick=()=>{mode='day';$('teacher').value='all';$('class').value='all';$('today').click();};
 $('date').value=tallinn.format(new Date());load();setInterval(tick,1000);
+
+window.addEventListener('scroll',tick,{capture:true,passive:true});
+window.addEventListener('resize',tick);

@@ -11,12 +11,16 @@ td.current-slot{box-shadow:inset 0 0 0 3px #1676d2;background:#e6f2ff;color:#123
 .timeline-table{position:relative;width:100%}
 .now-line{position:absolute;z-index:4;height:3px;background:#0869d7;pointer-events:none;transform:translateY(-50%);box-shadow:0 0 0 1px #ffffff70}
 .now-line[hidden]{display:none}
-.now-line span{position:absolute;left:8px;top:0;transform:translateY(-50%);padding:3px 7px;background:#0869d7;color:white;border:1px solid white;border-radius:5px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 1px 3px #14395926}
+.now-line span{position:absolute;left:var(--clock-left,0px);top:0;transform:translateY(-50%);padding:3px 7px;background:#0869d7;color:white;border:1px solid white;border-radius:5px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 1px 3px #14395926}
 tr.recess th,tr.recess td{height:26px;padding:4px 10px;font-size:12px;line-height:17px;background:#f1f6fa;color:#60778a;vertical-align:middle}
 tr.recess th{font-weight:400;white-space:nowrap}
 tr.now td{box-shadow:none;background:#eaf4ff}
 tr.now td.club{background:#e8edff}
 @media(prefers-reduced-motion:no-preference){.now-line{transition:top .8s linear}}
+
+/* Reserve the left edge of the time column for the live clock. */
+.timeline-table #table th:first-child{width:162px;min-width:162px}
+.timeline-table #table tbody tr>th:first-child{padding-left:58px}
 </style><body><header><div class="brand">TP<span>2026 / 2027</span></div><a href="#" id="source-pdf" download="tunniplaan.pdf">Algne PDF ↗</a></header><main><div class="heading"><div><p class="eyebrow" id="plan-name">TUNNIPLAAN</p><h1>Halliste Põhikooli tunniplaan</h1></div><div id="clock"></div></div><section class="controls" aria-label="Tunniplaani valikud"><label>Klass<select id="class"><option value="all">Kõik klassid</option></select></label><label>Kuupäev<input type="date" id="date"></label><button id="today">Täna</button><div class="views"><button id="day" aria-pressed="true">Päev</button><button id="week" aria-pressed="false">Nädal</button></div></section><div id="status" role="status"></div><nav class="days" aria-label="Nädalapäevad" id="days"></nav><section class="board"><div class="board-title"><h2 id="title"></h2><span id="subtitle"></span></div><div class="scroll" tabindex="0" aria-label="Tunniplaan, horisontaalselt keritav"><div class="timeline-table" id="timeline-table"><table id="table"></table><div id="now-line" class="now-line" hidden aria-hidden="true"><span id="now-label"></span></div></div></div></section><p class="note">Sinine ajajoon näitab praegust Eesti aega ja liigub tunni jooksul allapoole. Vahetundides liigub see kitsal vahetunnireal. Pika ainetunni puhul toimuvad vahetund ja söömine eri aegadel. <span class="club-key">Huviring</span> on eristatud lilla taustaga. Tühjas lahtris pole PDF-is tegevust märgitud.</p><div id="extra"></div><details><summary>Õppeaasta kalender <span>Vaheajad, trimestrid ja pühad</span></summary><div class="calendar" id="calendar"></div></details><footer id="source-note"></footer></main><!--PLAN_DATA-->
 <script>
 const planData=JSON.parse(document.getElementById('plan-data').textContent);
@@ -79,8 +83,11 @@ function updateNowLine(){
   if(!span){line.hidden=true;return;}
   const horizontal=span.getBoundingClientRect();
   line.style.top=(rect.top-host.top+rect.height*position.fraction)+'px';
-  line.style.left=(horizontal.left-host.left)+'px';
-  line.style.width=horizontal.width+'px';
+  const timeCell=row.cells[0].getBoundingClientRect();
+  const start=mode==='week'?horizontal.left:timeCell.right;
+  line.style.left=(start-host.left)+'px';
+  line.style.width=Math.max(0,horizontal.right-start)+'px';
+  line.style.setProperty('--clock-left',(timeCell.left-start)+'px');
   $('now-label').textContent=position.label;
   line.hidden=false;
 }
@@ -89,6 +96,7 @@ $('calendar').innerHTML=[['Koolivaheajad',breaks],['Trimestrid',terms],['Riigip�
 // Only rebuild the table when the minute changes; the line advances every second.
 let lastRenderedMinute=Math.floor(Date.now()/60000);
 setInterval(()=>{const minute=Math.floor(Date.now()/60000);if(minute!==lastRenderedMinute){lastRenderedMinute=minute;render();}else updateNowLine();},1000);
+window.addEventListener('scroll',updateNowLine,{capture:true,passive:true});
 window.addEventListener('resize',updateNowLine);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateNowLine).observe($('table'));
