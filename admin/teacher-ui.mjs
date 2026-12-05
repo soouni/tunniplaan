@@ -197,7 +197,7 @@ const cloud=createCloud();
 let revision=null,connected=false,busy=false;
 function cloudButtons(){for(const id of ['cloud-load','cloud-logout'])$(id).disabled=busy||!connected;$('cloud-save').disabled=busy||!connected||revision===null;$('cloud-login').querySelector('button').disabled=busy||connected;}
 async function cloudAction(fn,statusId='cloud-status'){if(busy)return;busy=true;cloudButtons();try{await fn();}catch(e){$(statusId).textContent=e.message;}finally{busy=false;cloudButtons();}}
-$('cloud-login').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{try{await cloud.login($('cloud-email').value,$('cloud-password').value);connected=true;await loadVersions();if(state)renderVersions();$('cloud-status').textContent='Sisselogitud. Laadi serveri mustand enne salvestamist.';}finally{$('cloud-password').value='';}});};
+$('cloud-login').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{try{await cloud.login($('cloud-email').value,$('cloud-password').value);try{await loadVersions();}catch(e){await cloud.logout().catch(()=>{});throw e;}connected=true;if(state)renderVersions();$('cloud-status').textContent='Sisselogitud. Laadi serveri mustand enne salvestamist.';}finally{$('cloud-password').value='';}});};
 $('cloud-load').onclick=()=>cloudAction(async()=>{if(!confirm('Asenda lehe praegune mustand serveri andmetega?'))return;const before=draftSignature();
  const row=await cloud.load();
  if(before!==draftSignature())throw Error('Mustand muutus laadimise ajal. Kohalikud muudatused on alles.');
