@@ -37,6 +37,11 @@ async function load(){
     redraw();
   } catch(error){if(request===serial)$('status').textContent=error.message;}
 }
+function tableHeading(text,scope){
+  const heading=node('th',text);
+  heading.scope=scope;
+  return heading;
+}
 function redraw(){
   if(!selected)return;
   const weekday=week.findIndex(d=>d.date===selected.date);
@@ -51,6 +56,7 @@ function redraw(){
   $('teacher').disabled=lok;
   if(lok)$('teacher').value='all';
   const grade=lok?5:Number($('class').value), teacher=$('teacher').value;
+  const restoreDayFocus=$('days').contains(document.activeElement);
   $('days').replaceChildren(...week.map((d,i)=>{
     const button=node('button',names[i][0]);
     const rest=node('span',names[i].slice(1));rest.className='day-name';
@@ -59,6 +65,7 @@ function redraw(){
     if(d.date===selected.date)button.setAttribute('aria-current','date');
     button.onclick=()=>{$('date').value=d.date;load();};return button;
   }));
+  if(restoreDayFocus)$('days').querySelector('[aria-current=date]')?.focus({preventScroll:true});
   $('day').setAttribute('aria-pressed',mode==='day');$('week').setAttribute('aria-pressed',mode==='week');
   $('title').textContent=(mode==='week'?'Nädal':names[weekday]??'Nädalavahetus')+' · '+(lok?lokLabel:grade?grade+'. klass':'Kõik klassid');
   $('subtitle').textContent=mode==='week'?week[0].date+' – '+week[4].date:selected.date;
@@ -77,12 +84,12 @@ function redraw(){
   const columns=mode==='week'?week.map((source,i)=>({source,day:i+1,grade,label:names[i]})):
     (lok?[5]:classes.filter(c=>!grade||c===grade)).map(c=>({source:selected,day:weekday+1,grade:c,label:lok?lokLabel:c+'. klass'}));
   const table=$('table');table.replaceChildren();table.style.setProperty('--table-min',Math.max(300,162+columns.length*110)+'px');
-  const header=table.createTHead().insertRow();header.append(node('th','Tund / aeg'));
-  for(const col of columns){const th=node('th',col.label);if(mode==='week')th.append(node('small',col.source.date));header.append(th);}
+  const header=table.createTHead().insertRow();header.append(tableHeading('Tund / aeg','col'));
+  for(const col of columns){const th=tableHeading(col.label,'col');if(mode==='week')th.append(node('small',col.source.date));header.append(th);}
   const body=table.createTBody();
   for(let period=1;period<=8;period++){
     const row=body.insertRow();row.dataset.lesson=period-1;
-    const th=node('th',period+'. tund');th.append(node('small',times[period-1]?.join('–')??'Aeg täpsustamisel'));row.append(th);
+    const th=tableHeading(period+'. tund','row');th.append(node('small',times[period-1]?.join('–')??'Aeg täpsustamisel'));row.append(th);
     let populated=false;
     for(const col of columns){
       const td=row.insertCell();
@@ -102,7 +109,7 @@ function redraw(){
     if(period===8&&!populated)row.remove();
     if(period<times.length){
       const recess=body.insertRow();recess.className='recess';recess.dataset.recess=period-1;
-      recess.append(node('th','Vahetund'));const td=recess.insertCell();td.colSpan=columns.length;td.textContent=times[period-1][1]+'–'+times[period][0];
+      recess.append(tableHeading('Vahetund','row'));const td=recess.insertCell();td.colSpan=columns.length;td.textContent=times[period-1][1]+'–'+times[period][0];
     }
   }
   tick();

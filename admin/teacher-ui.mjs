@@ -18,7 +18,7 @@ const form=$('teacher-form'), submit=form.querySelector('[type=submit]');
 const renderRooms=bindRooms(()=>state,rooms=>{state={...state,rooms};});
 const renderClasses=bindClasses(()=>state,next=>{state=next;initLessons();render();});
 $('add-teacher').onclick=()=>{reset();$('teacher-dialog').showModal();$('name').focus();};
-function reset(){$('teacher-dialog').close();editing=null;form.reset();$('form-title').textContent='Lisa õpetaja';$('cancel').hidden=true;$('error').textContent='';}
+function reset(){$('teacher-dialog').close();editing=null;form.reset();$('form-title').textContent='Lisa õpetaja';$('error').textContent='';}
 const metadataFields=[['draft-title','title'],['draft-note','extraNote']];
 for(const [id,key] of metadataFields){
  $(id).oninput=()=>{if(state)state={...state,[key]:$(id).value};};
@@ -45,7 +45,7 @@ function render(){
   row.insertCell().textContent=[...new Set(lessons.map(l=>l.subject))].sort((a,b)=>a.localeCompare(b,'et')).join(', ') || '—';
   row.insertCell().textContent=new Set(lessons.map(l=>l.day+'-'+l.period)).size;
   const badge=document.createElement('span');badge.className='badge';badge.textContent='Aktiivne';row.insertCell().append(badge);
-  const edit=document.createElement('button');edit.textContent='Muuda';edit.setAttribute('aria-label','Muuda '+t.name);edit.onclick=()=>{editing=t.name;$('teacher-dialog').showModal();$('name').value=t.name;$('color').value=t.color;$('form-title').textContent='Muuda õpetajat';$('cancel').hidden=false;$('error').textContent='';$('name').focus();};
+  const edit=document.createElement('button');edit.textContent='Muuda';edit.setAttribute('aria-label','Muuda '+t.name);edit.onclick=()=>{editing=t.name;$('teacher-dialog').showModal();$('name').value=t.name;$('color').value=t.color;$('form-title').textContent='Muuda õpetajat';$('error').textContent='';$('name').focus();};
   const del=document.createElement('button');del.textContent='Kustuta';del.disabled=count>0;del.title=count?'Õpetaja on tunniplaanis kasutusel':'';del.setAttribute('aria-label','Kustuta '+t.name);del.onclick=()=>{if(!confirm('Kustuta '+t.name+'?'))return;try{state=removeTeacher(state,t.name);if(editing===t.name)reset();render();$('status').textContent='Õpetaja eemaldatud arendusvaatest.';}catch(e){$('error').textContent=e.message;}};
   row.insertCell().append(edit,del);
  }
