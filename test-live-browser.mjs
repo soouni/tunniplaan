@@ -19,7 +19,7 @@ try {
     await page.locator('#class').selectOption('1');
     assert.ok(await page.locator('#table tr[data-lesson]').count());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await page.goto(base+'admin/');
+    await page.goto(base+'admin/#tunniplaan');
     await page.locator('#draft-grid table').waitFor();
     assert.equal(await page.locator('#draft-grid thead th').count(),10);
     await page.getByRole('button',{name:'Teisipäev',exact:true}).click();
@@ -34,7 +34,7 @@ try {
     try{
       await context.route('**/rest/v1/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
       const page=await context.newPage();
-      await page.goto(base+'admin/');
+      await page.goto(base+'admin/#tunniplaan');
       await page.locator('#cloud-email').fill(email);
       await page.locator('#cloud-password').fill(password);
       await page.locator('#cloud-login button[type=submit]').click();

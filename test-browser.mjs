@@ -42,7 +42,7 @@ try {
     }else throw Error('Ootamatu päring '+path);
     await route.fulfill({json:result});
   });
-  await adminPage.goto(url+'/admin/');
+  await adminPage.goto(url+'/admin/#tunniplaan');
   await adminPage.locator('#draft-grid table').waitFor();
   await adminPage.locator('#cloud-email').fill('admin@example.invalid');
   await adminPage.locator('#cloud-password').fill('test');
@@ -101,6 +101,16 @@ try {
     await page.locator('#review-days').scrollIntoViewIfNeeded();
     await page.screenshot({path:'screenshots/algne-'+width+'.png'});
     await page.goto(url+'/admin/');
+    await page.locator('#teachers tr').first().waitFor();
+    await page.screenshot({path:'screenshots/opetajad-'+width+'.png'});
+    await page.getByRole('link',{name:'Klassid ja rühmad'}).click();
+    await page.locator('#classes tr').first().waitFor();
+    await page.screenshot({path:'screenshots/klassid-'+width+'.png'});
+    await page.locator('#add-group').click();
+    await page.getByLabel('Rühm',{exact:true}).fill('Kunstiring');
+    await page.locator('#record-form button[type=submit]').click();
+    await page.locator('#groups').getByText('Kunstiring').waitFor();
+    await page.getByRole('link',{name:'Tunniplaan',exact:true}).click();
     await page.locator('#draft-grid table').waitFor();
     assert.equal(await page.locator('#draft-grid thead th').count(),10);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Haldusvaade ületab ekraani laiust');
