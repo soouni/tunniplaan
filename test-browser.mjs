@@ -49,6 +49,16 @@ try {
   await adminPage.getByRole('button',{name:'Logi sisse'}).click();
   await adminPage.locator('#cloud-load').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 1'));
+  const roomsLink=adminPage.getByRole('link',{name:'Ruumid',exact:true});
+  const scheduleLink=adminPage.getByRole('link',{name:'Tunniplaan',exact:true});
+  await roomsLink.click();
+  await adminPage.getByLabel('Ruumi nimi või number').fill('201');
+  await adminPage.getByRole('button',{name:'Lisa ruum',exact:true}).click();
+  await adminPage.locator('#room-list').getByText('201',{exact:true}).waitFor();
+  await adminPage.locator('#room-list').getByRole('button',{name:'Muuda'}).click();
+  await adminPage.getByLabel('Ruumi nimi või number').fill('Muusikaklass');
+  await adminPage.getByRole('button',{name:'Salvesta muudatus'}).click();
+  await scheduleLink.click();
   await adminPage.locator('#lok-editor summary').click();
   const lokSubject=adminPage.getByRole('textbox',{name:'1. tund · Õppeaine',exact:true});
   assert.equal(await lokSubject.inputValue(),'Inimeseõpetus');
@@ -58,12 +68,18 @@ try {
   await adminPage.locator('#draft-note').fill('Kontrollitud märkus');
   await adminPage.locator('#cloud-save').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 2'));
+  assert.deepEqual(draft.data.rooms,['Muusikaklass']);
   assert.equal(draft.data.extraNote,'Kontrollitud märkus');
   draft={...draft,revision:3};
   await adminPage.locator('#cloud-save').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('vahepeal muutunud'));
   await adminPage.locator('#cloud-load').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 3'));
+  await roomsLink.click();
+  await adminPage.locator('#room-list').getByText('Muusikaklass',{exact:true}).waitFor();
+  await adminPage.locator('#room-list').getByRole('button',{name:'Kustuta'}).click();
+  await adminPage.getByText('Ruume pole veel lisatud.').waitFor();
+  await scheduleLink.click();
   // Loading a server draft must discard a staged import, without applying it.
   await adminPage.locator('#import-file').setInputFiles({
     name:'kontroll.json',mimeType:'application/json',

@@ -1,3 +1,4 @@
+import {bindRooms} from './room-ui.mjs';
 import {bindClasses} from './class-ui.mjs';
 import {lokLabel,lokKey,withLok,renderLokCell,validateLokLessons} from './lok.mjs';
 import {renderLokEditor} from './lok-editor.mjs';
@@ -14,6 +15,7 @@ const versions=[];
 const $=id=>document.getElementById(id);
 let state=null,editing=null;
 const form=$('teacher-form'), submit=form.querySelector('[type=submit]');
+const renderRooms=bindRooms(()=>state,rooms=>{state={...state,rooms};});
 const renderClasses=bindClasses(()=>state,next=>{state=next;initLessons();render();});
 $('add-teacher').onclick=()=>{reset();$('teacher-dialog').showModal();$('name').focus();};
 function reset(){$('teacher-dialog').close();editing=null;form.reset();$('form-title').textContent='Lisa õpetaja';$('cancel').hidden=true;$('error').textContent='';}
@@ -50,6 +52,7 @@ function render(){
  if(!list.children.length){const cell=list.insertRow().insertCell();cell.colSpan=5;cell.textContent='Õpetajaid ei leitud.';}
 }
 function renderCatalog(){
+ renderRooms();
  renderClasses(state);
  const list=$('subjects');
  list.replaceChildren();
