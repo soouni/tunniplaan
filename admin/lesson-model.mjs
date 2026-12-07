@@ -35,3 +35,21 @@ export function removeLesson(data,index) {
   if (!Number.isInteger(index) || index < 0 || index >= data.lessons.length) throw new RangeError('Invalid lesson index');
   return {...data,lessons:data.lessons.filter((_,i)=>i!==index)};
 }
+
+export function swapLessons(data, first, second) {
+  const a = data.lessons[first], b = data.lessons[second];
+  if (!a || !b || first === second || a.class !== b.class) {
+    throw Error('Vali kaks erinevat sama klassi tundi.');
+  }
+  const lessons = [...data.lessons];
+  lessons[first] = {...a, day:b.day, period:b.period};
+  lessons[second] = {...b, day:a.day, period:a.period};
+  const next = {...data, lessons};
+  if (inspectLessons(next).some(issue =>
+    (issue.type === 'invalid' && [first,second].includes(issue.index)) ||
+    (issue.type === 'duplicate-slot' && issue.indices.some(index=>index===first||index===second))
+  )) {
+    throw Error('Tunde ei saa vahetada, sest tunnilahtris on vigane või dubleeriv kirje.');
+  }
+  return next;
+}

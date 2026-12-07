@@ -67,3 +67,15 @@ dialog{max-width:min(95vw,520px);border:1px solid #cad7e0;border-radius:12px;col
   outline: 3px solid #2588c9;
   outline-offset: -3px;
 }
+
+#swap-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: clamp(16px, 4vw, 24px);
+}
+#swap-form, #swap-form select {
+  width: 100%;
+  min-width: 0;
+}
+#swap-form > div:first-child {
+  flex-basis: 100%;
+}

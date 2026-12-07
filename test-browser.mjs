@@ -69,6 +69,16 @@ try {
   });
   await adminPage.goto(url+'/admin/#tunniplaan');
   await adminPage.locator('#draft-grid table').waitFor();
+  await adminPage.locator('#filter-class').selectOption('1');
+  const firstSlot=adminPage.locator('#draft-grid tbody tr').first().getByRole('button');
+  const originalFirst=await firstSlot.textContent();
+  await firstSlot.click();
+  await adminPage.getByRole('button',{name:'Vaheta tunniga'}).click();
+  await adminPage.locator('#swap-target').selectOption({index:1});
+  await adminPage.getByRole('button',{name:'Vaheta tunnid',exact:true}).click();
+  await adminPage.getByText('Tunnid vahetatud mustandis.').waitFor();
+  assert.notEqual(await firstSlot.textContent(),originalFirst);
+  await adminPage.locator('#filter-class').selectOption('');
   await adminPage.locator('#cloud-email').fill('admin@example.invalid');
   await adminPage.locator('#cloud-password').fill('test');
   await adminPage.getByRole('button',{name:'Logi sisse'}).click();
