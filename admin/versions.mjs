@@ -1,8 +1,10 @@
+import {validateLokLessons} from './lok.mjs';
 import {inspectLessons} from './lesson-model.mjs';
 const clone = value => JSON.parse(JSON.stringify(value));
 export function snapshot(data, label, now = new Date().toISOString()) {
   const name = String(label ?? '').trim();
   if (!name || name.length > 120) throw new Error('Sisesta versiooni nimi (1–120 märki).');
+  validateLokLessons(data.lokLessons);
   const issues = inspectLessons(data);
   if (issues.some(i => ['invalid','duplicate-slot'].includes(i.type))) throw new Error('Paranda vigased või dubleerivad tunnid.');
   return {name,createdAt:now,data:clone(data)};

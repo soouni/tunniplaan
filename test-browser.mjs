@@ -49,6 +49,12 @@ try {
   await adminPage.getByRole('button',{name:'Logi sisse'}).click();
   await adminPage.locator('#cloud-load').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 1'));
+  await adminPage.locator('#lok-editor summary').click();
+  const lokSubject=adminPage.getByRole('textbox',{name:'1. tund · Õppeaine',exact:true});
+  assert.equal(await lokSubject.inputValue(),'Inimeseõpetus');
+  await lokSubject.fill('Muudetud LÕK-tund');
+  await adminPage.locator('#preview-class').selectOption('lok-5');
+  assert.match(await adminPage.locator('#week-preview').textContent(),/Muudetud LÕK-tund/);
   await adminPage.locator('#draft-note').fill('Kontrollitud märkus');
   await adminPage.locator('#cloud-save').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 2'));
@@ -77,6 +83,7 @@ try {
   await adminPage.getByRole('button',{name:'Salvesta versioon'}).click();
   await adminPage.getByRole('button',{name:'Avalda',exact:true}).click();
   await adminPage.getByRole('button',{name:'Avaldatud',exact:true}).waitFor();
+  assert.equal(publication.data.lokLessons.find(l=>l.day===1&&l.period===1).subject,'Muudetud LÕK-tund');
   assert.equal(publication.effective_from,'2026-12-02');
   assert.equal(publication.data.extraNote,'Kontrollitud märkus');
   await adminPage.close();
@@ -131,6 +138,7 @@ try {
     assert.match(await page.locator('#review-progress').textContent(),/1 \/ 5/);
     const changed=structuredClone(seed);
     for(const l of changed.lessons)if(l.period===1&&l.class===1)l.subject='Avaldatud tund';
+    changed.lokLessons=[{day:3,period:1,subject:'Avaldatud LÕK-tund',note:'Rühmatund',color:'#66FF99'}];
     await page.route('https://vmfenaobchwqmzkvjbaz.supabase.co/rest/v1/**',async route=>{
       const req=new URL(route.request().url());
       assert.equal(req.pathname,'/rest/v1/schedule_publications');
@@ -164,6 +172,14 @@ try {
     assert.match(await cells.nth(2).textContent(),/Avaldatud tund/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Avalik vaade ületab ekraani laiust');
     await page.screenshot({path:'screenshots/avalik-'+width+'.png'});
+    await page.locator('#class').selectOption('lok-5');
+    assert.match(await cells.nth(1).textContent(),/Kunst.*Klassiga/);
+    assert.match(await cells.nth(2).textContent(),/Avaldatud LÕK-tund.*Rühmatund/);
+    assert.equal(await cells.nth(3).textContent(),'');
+    await page.goto(url+'/?plaan=lok');
+    await page.waitForFunction(()=>document.querySelector('#class').value==='lok-5');
+    assert.equal(await page.locator('#week').getAttribute('aria-pressed'),'true');
+    await page.screenshot({path:'screenshots/lok-'+width+'.png'});
     assert.deepEqual(errors,[]);
     await context.close();
   }

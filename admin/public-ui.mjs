@@ -1,3 +1,4 @@
+import {lokKey,lokLabel,withLok,renderLokCell} from './lok.mjs';
 import {publishedForDate} from './cloud.mjs';
 import {initialEvents,eventsForWeek,isSchoolClosed,types} from './events.mjs';
 import {renderCell,times} from './lesson-cell.mjs';
@@ -7,9 +8,11 @@ const names = ['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede'];
 const tallinn = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'});
 const clock = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const seed = await fetch(new URL('./seed.json',import.meta.url)).then(r=>r.json());
+const defaultLok=withLok(seed).lokLessons;
 const original = JSON.parse($('plan-data').textContent);
 const pdf = URL.createObjectURL(new Blob([Uint8Array.from(atob(original.pdfBase64),c=>c.charCodeAt(0))],{type:'application/pdf'}));
-let mode='day', serial=0, week=[], selected=null;
+let openLok=new URLSearchParams(location.search).get('plaan')==='lok';
+let mode=openLok?'week':'day', serial=0, week=[], selected=null;
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
 function options(id,all,values){
   const el=$(id), previous=el.value;
@@ -40,10 +43,14 @@ function redraw(){
   const sources=mode==='week'?week:[selected];
   const classes=[...new Set(sources.flatMap(d=>d.data.classes))].sort((a,b)=>a-b);
   const teachers=[...new Set(sources.flatMap(d=>d.data.teachers.map(t=>t.name)))].sort((a,b)=>a.localeCompare(b,'et'));
-  options('class','Kõik klassid',classes.map(c=>[c,c+'. klass']));
+  options('class','Kõik klassid',[...classes.map(c=>[c,c+'. klass']),[lokKey,lokLabel]]);
+  if(openLok){$('class').value=lokKey;openLok=false;}
+  const lok=$('class').value===lokKey;
   options('teacher','Kõik õpetajad',teachers.map(t=>[t,t]));
   if(mode==='week'&&$('class').value==='all'&&$('teacher').value==='all')$('class').value=String(classes[0]);
-  const grade=Number($('class').value), teacher=$('teacher').value;
+  $('teacher').disabled=lok;
+  if(lok)$('teacher').value='all';
+  const grade=lok?5:Number($('class').value), teacher=$('teacher').value;
   $('days').replaceChildren(...week.map((d,i)=>{
     const button=node('button',names[i][0]);
     const rest=node('span',names[i].slice(1));rest.className='day-name';
@@ -53,13 +60,14 @@ function redraw(){
     button.onclick=()=>{$('date').value=d.date;load();};return button;
   }));
   $('day').setAttribute('aria-pressed',mode==='day');$('week').setAttribute('aria-pressed',mode==='week');
-  $('title').textContent=(mode==='week'?'Nädal':names[weekday]??'Nädalavahetus')+' · '+(grade?grade+'. klass':'Kõik klassid');
+  $('title').textContent=(mode==='week'?'Nädal':names[weekday]??'Nädalavahetus')+' · '+(lok?lokLabel:grade?grade+'. klass':'Kõik klassid');
   $('subtitle').textContent=mode==='week'?week[0].date+' – '+week[4].date:selected.date;
   $('plan-name').textContent=selected.name;
   $('status').textContent=[selected.published?'Avaldatud tunniplaan':'Algne tunniplaan',...selected.active.map(e=>e.name)].join(' · ');
-  $('extra').textContent=selected.data.extraNote??'';
-  $('source-pdf').hidden=selected.published;$('source-pdf').href=pdf;
+  $('extra').textContent=lok?'':selected.data.extraNote??'';
+  $('source-pdf').hidden=lok||selected.published;$('source-pdf').href=pdf;
   $('source-note').textContent=selected.published?selected.name:'Alus: '+original.sourceName;
+  if(lok)$('source-note').textContent='5. klassi lihtsustatud õppekava tunniplaan. Tundide kellaajad pärinevad kooli päevakavast.';
   $('calendar').replaceChildren(...Object.entries(types).map(([type,title])=>{
     const section=document.createElement('section');section.append(node('h3',title));
     for(const ev of selected.events.filter(e=>e.type===type)){
@@ -67,7 +75,7 @@ function redraw(){
     }return section;
   }));
   const columns=mode==='week'?week.map((source,i)=>({source,day:i+1,grade,label:names[i]})):
-    classes.filter(c=>!grade||c===grade).map(c=>({source:selected,day:weekday+1,grade:c,label:c+'. klass'}));
+    (lok?[5]:classes.filter(c=>!grade||c===grade)).map(c=>({source:selected,day:weekday+1,grade:c,label:lok?lokLabel:c+'. klass'}));
   const table=$('table');table.replaceChildren();table.style.setProperty('--table-min',Math.max(300,162+columns.length*110)+'px');
   const header=table.createTHead().insertRow();header.append(node('th','Tund / aeg'));
   for(const col of columns){const th=node('th',col.label);if(mode==='week')th.append(node('small',col.source.date));header.append(th);}
@@ -79,6 +87,12 @@ function redraw(){
     for(const col of columns){
       const td=row.insertCell();
       if(isSchoolClosed(col.source.active,col.grade)){td.textContent='Õppetööd ei toimu';continue;}
+      if(lok){
+        const entries=col.source.data.lokLessons??defaultLok;
+        const lesson=entries.find(l=>l.day===col.day&&l.period===period);
+        if(lesson){renderLokCell(td,lesson);populated=true;}
+        continue;
+      }
       for(const lesson of col.source.data.lessons.filter(l=>l.day===col.day&&l.period===period&&(!col.grade||l.class===col.grade)&&(teacher==='all'||l.teachers.includes(teacher)))){
         if(isSchoolClosed(col.source.active,lesson.class))continue;
         const el=col.grade?td:document.createElement('div');renderCell(el,lesson,col.source.palette);
