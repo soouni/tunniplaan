@@ -14,6 +14,31 @@ try {
   const original=JSON.parse(await fs.readFile('initial.json','utf8'));
   await fs.mkdir('screenshots',{recursive:true});
   // Exercise the administrator workflow without writing a test version to the school's database.
+  const recoveryPage=await browser.newPage();
+  let changedPassword;
+  await recoveryPage.route('**/auth/v1/**',async route=>{
+    const request=route.request();
+    if (request.method()==='PUT') {
+      assert.equal(request.headers().authorization,'Bearer test-recovery-token');
+      changedPassword=request.postDataJSON().password;
+    } else {
+      assert.equal(new URL(request.url()).searchParams.get('redirect_to'),'https://soouni.github.io/tunniplaan/test/admin/');
+    }
+    await route.fulfill({json:{}});
+  });
+  await recoveryPage.goto(url+'/admin/#publication');
+  await recoveryPage.getByText('Unustasin parooli',{exact:true}).click();
+  await recoveryPage.locator('#recovery-email-form input').fill('admin@example.invalid');
+  await recoveryPage.getByRole('button',{name:'Saada taastamislink'}).click();
+  await recoveryPage.getByText('Kui aadress on registreeritud, saadetakse sinna taastamislink.').waitFor();
+  await recoveryPage.goto(url+'/admin/?test=recovery#type=recovery&access_token=test-recovery-token');
+  await recoveryPage.getByLabel('Uus parool',{exact:true}).fill('mock-password-123');
+  await recoveryPage.getByLabel('Korda uut parooli',{exact:true}).fill('mock-password-123');
+  assert.equal(new URL(recoveryPage.url()).hash,'#publication');
+  await recoveryPage.getByRole('button',{name:'Määra uus parool'}).click();
+  await recoveryPage.getByText('Parool muudetud. Logi sisse uue parooliga.').waitFor();
+  assert.equal(changedPassword,'mock-password-123');
+  await recoveryPage.close();
   const adminPage=await browser.newPage();
   adminPage.setDefaultTimeout(15000);
   adminPage.on('pageerror',error=>console.error('Haldusvaade',error.message));

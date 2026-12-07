@@ -4,15 +4,21 @@ const key="sb_publishable_SaOsdvz1x6FsjFs7Nd6xQA_RBgUVU_7";
 const id='00000000-0000-4000-8000-000000000001';
 export function createCloud(fetcher=globalThis.fetch){
  let token=null;
- async function request(path,{method='GET',body,prefer}={}){
+ async function request(path,{method='GET',body,prefer,bearer=token}={}){
   const headers={apikey:key,'Content-Type':'application/json'};
-  if(token)headers.Authorization='Bearer '+token;
+  if(bearer)headers.Authorization='Bearer '+bearer;
   if(prefer)headers.Prefer=prefer;
   const r=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
   if(!r.ok)throw Error(r.status===401?'Sisselogimine ebaõnnestus või aegus.':'Serveri päring ebaõnnestus ('+r.status+').');
   return r.status===204?null:r.json();
  }
  return {
+  async recover(email, redirect){
+   return request('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:{email}});
+  },
+  async resetPassword(password, recoveryToken){
+   return request('/auth/v1/user',{method:'PUT',body:{password},bearer:recoveryToken});
+  },
   async login(email,password){
    token=null;
    const s=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
