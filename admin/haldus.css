@@ -9,3 +9,10 @@ section.card{padding:0;overflow:hidden;border:1px solid #d6e1e8;border-radius:12
 dialog{max-width:min(95vw,520px);border:1px solid #cad7e0;border-radius:12px;color:inherit}dialog::backdrop{background:#17344966}dialog section{margin:0;border:0}#record-form{display:block}#record-fields{margin:12px 0}
 @media(max-width:760px){.sidebar{position:static;width:auto;padding:12px}.school b{width:32px;height:32px}.sidebar nav{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.sidebar a{padding:7px;font-size:13px}.sidebar a span,.year,.foot{display:none}.school div{display:flex;align-items:center;gap:8px}header.topbar{margin:0;padding:0 14px;height:44px}body main{margin:0;padding:18px 12px}.page-heading h1{font-size:24px}.page-heading button{flex-shrink:0}.card-heading{padding:12px}}
 @media(min-width:761px){.card-heading:has(#search){padding-right:180px}.card-heading details:has(#search){position:absolute;right:20px;top:15px;background:white;padding:4px;z-index:1}.records:has(#teachers) td:nth-child(2){max-width:34vw}}
+
+#lok-editor .lok-day-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
