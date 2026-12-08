@@ -134,7 +134,7 @@ function tick(){
     const timeCell=row.cells[0].getBoundingClientRect();
     const lineLeft=mode==='week'?horizontal.left:timeCell.right;
     line.style.left=lineLeft-host.left+'px';line.style.width=Math.max(0,horizontal.right-lineLeft)+'px';
-    line.style.setProperty('--clock-left',timeCell.left-lineLeft+'px');
+    line.style.setProperty('--clock-left',(mode==='week'?4:timeCell.left-lineLeft)+'px');
     $('now-label').textContent=time.slice(0,5);line.hidden=false;return;
   }
 }

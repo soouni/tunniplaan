@@ -25,22 +25,31 @@ export function renderCell(element, lesson, palette) {
   ]);
   const parts = embedded ? sourceParts : knownPairs.get(lesson.subject);
   const assigned = [...lesson.teachers,...(lesson.unverifiedTeacherLabels ?? [])];
-  if (parts && parts.length === assigned.length && parts.every(([,name])=>assigned.includes(name))) {
+  const split = parts?.length > 1 && parts.length === assigned.length && parts.every(([,name])=>assigned.includes(name));
+  if (split) {
     element.replaceChildren();
+    const groups = document.createElement('span');
+    groups.className = 'lesson-groups';
+    groups.style.setProperty('--lesson-group-count',parts.length);
+    element.append(groups);
     for(const [text,name] of parts){
       const title=subject.cloneNode(false), teacher=staff.cloneNode(false);
       title.textContent=text;
       teacher.textContent=lesson.teachers.includes(name)&&palette.has(name)?name:name+' (kontrolli)';
-      element.append(title,teacher);
+      const group = document.createElement('span');
+      group.append(title,teacher);
+      groups.append(group);
     }
   }
-  const colors = lesson.teachers.map(name => palette.get(name))
-    .filter(color => /^#[0-9a-f]{6}$/i.test(color))
+  const colorNames = split ? parts.map(([,name])=>name) : lesson.teachers;
+  const colors = colorNames.map(name=>palette.get(name))
+    .filter(color => split || /^#[0-9a-f]{6}$/i.test(color))
+    .map(color => /^#[0-9a-f]{6}$/i.test(color) ? color : '#e1e9f1')
     .map(color => '#'+[1,3,5].map(i => Math.round(parseInt(color.slice(i,i+2),16)*.43+255*.57).toString(16).padStart(2,'0')).join(''));
   element.style.background = '';
   if (colors.length === 1) element.style.background = colors[0];
   if (colors.length > 1) {
     const stops = colors.map((color,i) => color+' '+i*100/colors.length+'% '+(i+1)*100/colors.length+'%');
-    element.style.background = 'linear-gradient(135deg,'+stops.join(',')+')';
+    element.style.background = 'linear-gradient('+(split?'96deg':'135deg')+','+stops.join(',')+')';
   }
 }

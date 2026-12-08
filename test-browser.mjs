@@ -212,7 +212,7 @@ try {
     await page.locator('#date').fill('2026-12-01');
     await page.locator('#date').dispatchEvent('change');
     await page.waitForFunction(()=>document.querySelector('#subtitle').textContent==='2026-12-01');
-    const checkClock=async()=>{
+    const checkClock=async(weekly=false)=>{
       await page.locator('#now-label').waitFor();
       const bounds=await page.evaluate(()=>{
         const label=document.querySelector('#now-label').getBoundingClientRect();
@@ -220,14 +220,19 @@ try {
         const text=document.createRange();text.selectNodeContents(header);
         return {offset:label.left-header.getBoundingClientRect().left,gap:text.getBoundingClientRect().left-label.right};
       });
-      assert.ok(Math.abs(bounds.offset)<1 && bounds.gap>0,JSON.stringify(bounds));
+      if (weekly) {
+        const offset=await page.locator('#now-line').evaluate(line=>line.firstElementChild.getBoundingClientRect().left-line.getBoundingClientRect().left);
+        assert.equal(offset,4);
+      } else {
+        assert.ok(Math.abs(bounds.offset)<1 && bounds.gap>0,JSON.stringify(bounds));
+      }
     };
     await checkClock();
     await page.locator('#table tr[data-lesson="3"]').scrollIntoViewIfNeeded();
     await page.screenshot({path:'screenshots/kell-'+width+'.png'});
     await page.locator('#week').click();
     await page.locator('#class').selectOption('1');
-    await checkClock();
+    await checkClock(true);
     const cells=page.locator('#table tr[data-lesson="0"] td');
     assert.doesNotMatch(await cells.nth(1).textContent(),/Avaldatud tund/);
     assert.match(await cells.nth(2).textContent(),/Avaldatud tund/);

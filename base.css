@@ -21,3 +21,13 @@ tr.now td.club{background:#e8edff}
 /* Reserve the left edge of the time column for the live clock. */
 .timeline-table #table th:first-child{width:162px;min-width:162px}
 .timeline-table #table tbody tr>th:first-child{padding-left:58px}
+
+.lesson-groups {
+  display: grid;
+  grid-template-columns: repeat(var(--lesson-group-count), minmax(0, 1fr));
+  gap: 14px;
+}
+.lesson-groups > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
