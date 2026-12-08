@@ -221,8 +221,15 @@ try {
         return {offset:label.left-header.getBoundingClientRect().left,gap:text.getBoundingClientRect().left-label.right};
       });
       assert.ok(Math.abs(bounds.offset)<1 && bounds.gap>0,JSON.stringify(bounds));
-      assert.equal(await page.locator('#now-line').evaluate(line=>line.getBoundingClientRect().width),0);
-      if (weekly) assert.equal(await page.locator('#table tr[data-lesson="3"] td.current-slot').count(),1);
+      const lineWidth=await page.locator('#now-line').evaluate(line=>line.getBoundingClientRect().width);
+      const lessonWidth=await page.locator('#table tr[data-lesson="3"]').evaluate((row,weekly)=>{
+        const cells=[...row.querySelectorAll('td')];
+        return weekly?cells[1].getBoundingClientRect().width:
+          row.getBoundingClientRect().right-cells[0].getBoundingClientRect().left;
+      },weekly);
+      assert.ok(Math.abs(lineWidth-lessonWidth)<1);
+      const lessonText=page.locator('#table .lesson-name').first();
+      assert.equal(await lessonText.evaluate(node=>getComputedStyle(node).zIndex),'5');
     };
     await checkClock();
     await page.locator('#table tr[data-lesson="3"]').scrollIntoViewIfNeeded();

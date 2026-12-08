@@ -117,7 +117,6 @@ function redraw(){
 function tick(){
   const now=new Date(),date=tallinn.format(now),time=clock.format(now),line=$('now-line');
   $('clock').textContent='Tallinn · '+date+' · '+time.slice(0,5);line.hidden=true;
-  $('table').querySelector('.current-slot')?.classList.remove('current-slot');
   const index=week.findIndex(d=>d.date===date);
   if(index<0||(mode==='day'&&selected?.date!==date)||isSchoolClosed(week[index].active,Number($('class').value)))return;
   const seconds=s=>s.split(':').reduce((n,v,i)=>n+Number(v)*[3600,60,1][i],0);
@@ -134,10 +133,13 @@ function tick(){
     const inset=Math.min($('now-label').offsetHeight/2,rect.height/2);
     const progress=(t-from)/(seconds(finish)-from);
     line.style.top=rect.top-host.top+inset+(rect.height-2*inset)*progress+'px';
-    line.style.left=row.cells[0].getBoundingClientRect().left-host.left+'px';
-    line.style.width='0';
-    line.style.setProperty('--clock-left','0px');
-    (mode==='week'&&lesson?row.cells[index+1]:row.cells[0]).classList.add('current-slot');
+    const clockLeft=row.cells[0].getBoundingClientRect().left;
+    const startCell=mode==='week'?(lesson?row.cells[index+1]:$('table').tHead.rows[0].cells[index+1]):row.cells[1];
+    const startBounds=startCell.getBoundingClientRect();
+    const right=mode==='week'?startBounds.right:$('table').getBoundingClientRect().right;
+    line.style.left=startBounds.left-host.left+'px';
+    line.style.width=Math.max(0,right-startBounds.left)+'px';
+    line.style.setProperty('--clock-left',clockLeft-startBounds.left+'px');
     $('now-label').textContent=time.slice(0,5);line.hidden=false;return;
   }
 }
