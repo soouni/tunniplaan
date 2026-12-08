@@ -220,12 +220,9 @@ try {
         const text=document.createRange();text.selectNodeContents(header);
         return {offset:label.left-header.getBoundingClientRect().left,gap:text.getBoundingClientRect().left-label.right};
       });
-      if (weekly) {
-        const offset=await page.locator('#now-line').evaluate(line=>line.firstElementChild.getBoundingClientRect().left-line.getBoundingClientRect().left);
-        assert.equal(offset,4);
-      } else {
-        assert.ok(Math.abs(bounds.offset)<1 && bounds.gap>0,JSON.stringify(bounds));
-      }
+      assert.ok(Math.abs(bounds.offset)<1 && bounds.gap>0,JSON.stringify(bounds));
+      assert.equal(await page.locator('#now-line').evaluate(line=>line.getBoundingClientRect().width),0);
+      if (weekly) assert.equal(await page.locator('#table tr[data-lesson="3"] td.current-slot').count(),1);
     };
     await checkClock();
     await page.locator('#table tr[data-lesson="3"]').scrollIntoViewIfNeeded();
