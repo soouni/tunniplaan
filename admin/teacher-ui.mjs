@@ -28,6 +28,15 @@ function returnLessonEditor(){
  const row=editor.closest('.inline-editor');
  if(row){$('editor-home').before(editor);row.remove();}
 }
+function openTeacherEditor(teacher, field){
+ editing=teacher.name;
+ $('name').value=teacher.name;
+ $('color').value=teacher.color;
+ $('form-title').textContent='Muuda õpetajat';
+ $('error').textContent='';
+ $('teacher-dialog').showModal();
+ $(field).focus();
+}
 function render(){
  for(const [id,key] of metadataFields)$(id).value=state[key]??'';
  renderCatalog();
@@ -41,15 +50,25 @@ function render(){
   const row=list.insertRow();
   const lessons=state.lessons.filter(l=>l.teachers.some(name=>teacherKey(name)===teacherKey(t.name)));
   const count=lessons.length;
+  const colorCell=row.insertCell();
+  colorCell.className='teacher-color';
+  const swatch=document.createElement('button');
+  swatch.type='button';
+  swatch.className='teacher-swatch';
+  swatch.style.setProperty('--teacher-color',t.color);
+  swatch.setAttribute('aria-label','Muuda õpetaja '+t.name+' värvi');
+  swatch.title=t.color;
+  swatch.onclick=()=>openTeacherEditor(t,'color');
+  colorCell.append(swatch);
   row.insertCell().textContent=t.name;
   row.insertCell().textContent=[...new Set(lessons.map(l=>l.subject))].sort((a,b)=>a.localeCompare(b,'et')).join(', ') || '—';
   row.insertCell().textContent=new Set(lessons.map(l=>l.day+'-'+l.period)).size;
   const badge=document.createElement('span');badge.className='badge';badge.textContent='Aktiivne';row.insertCell().append(badge);
-  const edit=document.createElement('button');edit.textContent='Muuda';edit.setAttribute('aria-label','Muuda '+t.name);edit.onclick=()=>{editing=t.name;$('teacher-dialog').showModal();$('name').value=t.name;$('color').value=t.color;$('form-title').textContent='Muuda õpetajat';$('error').textContent='';$('name').focus();};
+  const edit=document.createElement('button');edit.textContent='Muuda';edit.setAttribute('aria-label','Muuda '+t.name);edit.onclick=()=>openTeacherEditor(t,'name');
   const del=document.createElement('button');del.textContent='Kustuta';del.disabled=count>0;del.title=count?'Õpetaja on tunniplaanis kasutusel':'';del.setAttribute('aria-label','Kustuta '+t.name);del.onclick=()=>{if(!confirm('Kustuta '+t.name+'?'))return;try{state=removeTeacher(state,t.name);if(editing===t.name)reset();render();$('status').textContent='Õpetaja eemaldatud arendusvaatest.';}catch(e){$('error').textContent=e.message;}};
   row.insertCell().append(edit,del);
  }
- if(!list.children.length){const cell=list.insertRow().insertCell();cell.colSpan=5;cell.textContent='Õpetajaid ei leitud.';}
+ if(!list.children.length){const cell=list.insertRow().insertCell();cell.colSpan=6;cell.textContent='Õpetajaid ei leitud.';}
 }
 function renderCatalog(){
  renderRooms();
