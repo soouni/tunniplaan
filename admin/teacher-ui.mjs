@@ -7,7 +7,7 @@ import {getEvents,restoreEvents} from './events-ui.mjs';
 import {matrixToImport} from './pdf-bridge.mjs';
 import {catalog,renameSubject} from './catalog.mjs';
 import {updateTeacher,removeTeacher,teacherKey} from './teachers.mjs';
-import {inspectLessons,editLesson,removeLesson,swapLessons,addGroupLesson} from './lesson-model.mjs';
+import {inspectLessons,editLessonOccurrence,removeLessonOccurrence,lessonOccurrence,swapLessons,addGroupLesson} from './lesson-model.mjs';
 import {effectiveSnapshot,preview} from './versions.mjs';
 import {prepareImport} from './import-model.mjs';
 const $=id=>document.getElementById(id);
@@ -199,9 +199,17 @@ function setLessonGroup(id=''){
 }
 function updateGroupScope(){
  const group=(state.groups??[]).find(item=>item.id===$('lesson-group').value);
- const classes=group?.classes??[];
- $('lesson-group-scope').textContent=lessonEditing===null&&classes.length>1
-  ? 'Lisatakse kõigile ringi klassidele: '+classes.map(grade=>grade+'. klass').join(', ')+'.' : '';
+ const occurrence=lessonOccurrence(state,lessonEditing);
+ const shared=occurrence.length>1;
+ const classes=shared?occurrence.map(lesson=>lesson.class):(lessonEditing===null?group?.classes??[]:[]);
+ $('lesson-class').disabled=shared;
+ if(shared){
+  $('lesson-group').disabled=true;
+  $('lesson-swap').hidden=true;
+ }
+ $('lesson-group-scope').textContent=classes.length>1
+  ? (shared?'Muudatus kehtib kõigile selle tunni klassidele: ':'Lisatakse kõigile ringi klassidele: ')
+    +classes.map(grade=>grade+'. klass').join(', ')+'.' : '';
 }
 $('lesson-group').onchange=()=>{
  updateGroupScope();
@@ -220,8 +228,10 @@ function assignLessonGroup(lesson){
 }
 function deleteLesson(index){
  const lesson=state?.lessons[index];
- if(!lesson||!confirm('Kustuta tund „'+lesson.subject+'“ tunniplaanist?'))return;
- state=removeLesson(state,index);
+ if(!lesson)return;
+ const shared=lessonOccurrence(state,index).length>1;
+ if(!confirm('Kustuta tund „'+lesson.subject+'“ '+(shared?'kõigi osalevate klasside tunniplaanist?':'tunniplaanist?')))return;
+ state=removeLessonOccurrence(state,index);
  resetLesson();
  render();
 }
@@ -315,8 +325,8 @@ $('swap-form').onsubmit=event=>{
 };
 $('lesson-cancel').onclick=resetLesson;
 $('lesson-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{const lesson={...(lessonEditing===null?{}:state.lessons[lessonEditing]),class:Number($('lesson-class').value),day:Number($('lesson-day').value),period:Number($('lesson-period').value),subject:($('lesson-subject-choice').value===newSubjectOption?$('lesson-subject').value:$('lesson-subject-choice').value).trim(),teachers:[...new Set([...lessonTeachers,$('lesson-teachers').value].filter(Boolean))],reviewRequired:$('lesson-review').checked};if(!lesson.reviewRequired)delete lesson.unverifiedTeacherLabels;
- const group=assignLessonGroup(lesson);
- state=group&&lessonEditing===null?addGroupLesson(state,lesson,group):editLesson(state,lessonEditing??state.lessons.length,lesson).data;if($('filter-class').value)$('filter-class').value=lesson.class;$('filter-day').value=lesson.day;resetLesson();render();}catch(e){$('lesson-error').textContent=e.message==='Invalid or occupied slot'?'Tunnilahter on vigane või juba hõivatud.':e.message;}};
+ const group=lessonOccurrence(state,lessonEditing).length>1?null:assignLessonGroup(lesson);
+ state=group&&lessonEditing===null?addGroupLesson(state,lesson,group):editLessonOccurrence(state,lessonEditing??state.lessons.length,lesson);if($('filter-class').value)$('filter-class').value=lesson.class;$('filter-day').value=lesson.day;resetLesson();render();}catch(e){$('lesson-error').textContent=e.message==='Invalid or occupied slot'?'Tunnilahter on vigane või juba hõivatud.':e.message;}};
 
 function renderPreview(){
  const data=state;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectLessons,editLesson,removeLesson,addGroupLesson} from './lesson-model.mjs';
+import {inspectLessons,editLesson,removeLesson,addGroupLesson,editLessonOccurrence,removeLessonOccurrence} from './lesson-model.mjs';
 const lesson={day:1,period:1,class:1,subject:'Math',teachers:['A']};
 const data={teachers:[{name:'A'}],classes:[1,2],lessons:[lesson]};
 test('valid schedule',()=>assert.deepEqual(inspectLessons(data),[]));
@@ -19,4 +19,15 @@ test('a shared club lesson is added to all its classes without a teacher overlap
 test('a blocked class prevents adding the club to any class',()=>{
  assert.throws(()=>addGroupLesson(data,lesson,{id:'club',classes:[2,1]}),/hõivatud.*1/);
  assert.equal(data.lessons.length,1);
+});
+
+test('moving and deleting one occurrence updates both classes and preserves another occurrence',()=>{
+ const group={id:'club',classes:[1,2]};
+ const withClub=addGroupLesson(addGroupLesson(data,{...lesson,period:2},group),{...lesson,period:3},group);
+ assert.throws(()=>editLessonOccurrence(withClub,2,lesson),/hõivatud/);
+ const moved=editLessonOccurrence(withClub,2,{...lesson,day:2,period:2,subject:'Club'});
+ assert.deepEqual(moved.lessons.filter(l=>l.day===2).map(l=>[l.class,l.subject]),[[1,'Club'],[2,'Club']]);
+ const removed=removeLessonOccurrence(moved,moved.lessons.findIndex(l=>l.day===2));
+ assert.equal(removed.lessons.some(l=>l.day===2),false);
+ assert.equal(removed.lessons.filter(l=>l.period===3).length,2);
 });

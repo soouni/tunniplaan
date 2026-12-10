@@ -179,6 +179,17 @@ try {
   await freshAdmin.locator('#draft-grid').getByText('robi',{exact:true}).waitFor();
   await freshAdmin.locator('#filter-class').selectOption('7');
   await freshAdmin.locator('#draft-grid').getByText('robi',{exact:true}).waitFor();
+  freshAdmin.on('dialog',dialog=>dialog.accept());
+  await freshAdmin.locator('#draft-grid').getByRole('button',{name:/robi/}).click();
+  await freshAdmin.locator('#lesson-day').selectOption('2');
+  await freshAdmin.getByRole('button',{name:'Salvesta tund',exact:true}).click();
+  await freshAdmin.getByText('Muudatused on salvestatud ja avalik tunniplaan uuendatud.',{exact:true}).waitFor();
+  assert.deepEqual(draft.data.lessons.filter(lesson=>lesson.subject==='robi').map(lesson=>[lesson.class,lesson.day]),[[6,2],[7,2]]);
+  await freshAdmin.locator('#draft-grid').getByRole('button',{name:/robi/}).click();
+  await freshAdmin.getByRole('button',{name:'Kustuta tund',exact:true}).click();
+  await freshAdmin.getByText('Muudatused on salvestatud ja avalik tunniplaan uuendatud.',{exact:true}).waitFor();
+  assert.equal(draft.data.lessons.some(lesson=>lesson.subject==='robi'),false);
+  assert.equal(publication.data.lessons.some(lesson=>lesson.subject==='robi'),false);
   await freshAdmin.close();
   await adminPage.close();
   for(const width of [1440,390]){

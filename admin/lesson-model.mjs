@@ -48,6 +48,29 @@ export function addGroupLesson(data, lesson, group) {
   }
   return next;
 }
+export function lessonOccurrence(data,index) {
+  const lesson=data.lessons[index];
+  if(!lesson)return [];
+  if(!lesson.groupId)return [lesson];
+  return data.lessons.filter(item=>item.groupId===lesson.groupId&&item.day===lesson.day&&item.period===lesson.period);
+}
+
+export function editLessonOccurrence(data,index,lesson) {
+  const occurrence=lessonOccurrence(data,index);
+  if(occurrence.length<2)return editLesson(data,index,lesson).data;
+  const remaining={...data,lessons:data.lessons.filter(item=>!occurrence.includes(item))};
+  return addGroupLesson(remaining,lesson,{
+    id:occurrence[0].groupId,
+    classes:occurrence.map(item=>item.class)
+  });
+}
+
+export function removeLessonOccurrence(data,index) {
+  const occurrence=lessonOccurrence(data,index);
+  if(occurrence.length<2)return removeLesson(data,index);
+  return {...data,lessons:data.lessons.filter(item=>!occurrence.includes(item))};
+}
+
 export function removeLesson(data,index) {
   if (!Number.isInteger(index) || index < 0 || index >= data.lessons.length) throw new RangeError('Invalid lesson index');
   return {...data,lessons:data.lessons.filter((_,i)=>i!==index)};
@@ -57,6 +80,9 @@ export function swapLessons(data, first, second) {
   const a = data.lessons[first], b = data.lessons[second];
   if (!a || !b || first === second || a.class !== b.class) {
     throw Error('Vali kaks erinevat sama klassi tundi.');
+  }
+  if(lessonOccurrence(data,first).length>1||lessonOccurrence(data,second).length>1){
+    throw Error('Mitme klassi huviringi aja muutmiseks vali Muuda tundi.');
   }
   const lessons = [...data.lessons];
   lessons[first] = {...a, day:b.day, period:b.period};
