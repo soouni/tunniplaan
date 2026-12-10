@@ -20,6 +20,21 @@ export function bindClasses(getState, commit) {
     byId('record-fields').append(wrapper);
     return input;
   }
+  function teacherField(label, value, teachers) {
+    const wrapper = document.createElement('label');
+    wrapper.textContent = label;
+    const select = document.createElement('select');
+    const names = new Set(teachers.map(teacher => teacher.name));
+    if (value) names.add(value);
+    select.add(new Option('Määramata', ''));
+    for (const name of [...names].sort((a,b)=>a.localeCompare(b,'et'))) {
+      select.add(new Option(name,name));
+    }
+    select.value = value || '';
+    wrapper.append(select);
+    byId('record-fields').append(wrapper);
+    return select;
+  }
   function edit(group, key) {
     const state = getState();
     if (!state) return;
@@ -27,7 +42,7 @@ export function bindClasses(getState, commit) {
     form.querySelector('h2').textContent = group ? (key == null ? 'Lisa rühm' : 'Muuda rühma') : (key == null ? 'Lisa klass' : 'Muuda klassi');
     if (group) {
       const groups = state.groups ?? [], item = groups.find(g => g.id === key);
-      const name = field('Rühm','text',item?.name), teacher = field('Õpetaja / juhendaja','text',item?.teacher);
+      const name = field('Rühm','text',item?.name), teacher = teacherField('Õpetaja / juhendaja',item?.teacher,state.teachers);
       const grades = field('Klassid',null,item?.classes ?? [],state.classes);
       name.required = true;
       save = () => {
@@ -39,7 +54,7 @@ export function bindClasses(getState, commit) {
       const meta = state.classDetails?.[key];
       const number = field('Klassi number','number',key);
       number.min = 1; number.required = true; number.readOnly = key != null;
-      const count = field('Õpilasi','number',meta?.count), teacher = field('Klassijuhataja','text',meta?.teacher);
+      const count = field('Õpilasi','number',meta?.count), teacher = teacherField('Klassijuhataja',meta?.teacher,state.teachers);
       save = () => {
         const grade = Number(number.value);
         if (!key && state.classes.includes(grade)) throw Error('See klass on juba olemas.');

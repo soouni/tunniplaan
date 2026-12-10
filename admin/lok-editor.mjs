@@ -20,6 +20,8 @@ export function renderLokEditor(table,lessons,day,onEdit){
     }
     const subject=field('Õppeaine','text',current?.subject??'',200);
     const note=field('Õpetaja, ruum või rühm','text',current?.note??'',300);
+    subject.setAttribute('list','lok-subject-suggestions');
+    note.setAttribute('list','lok-teacher-suggestions');
     const color=field('Värv','color',current?.color??'#FFFFFF');
     function update(){
       note.disabled=color.disabled=!subject.value.trim();

@@ -165,6 +165,7 @@ try {
     await page.screenshot({path:'screenshots/klassid-'+width+'.png'});
     await page.locator('#add-group').click();
     await page.getByLabel('Rühm',{exact:true}).fill('Kunstiring');
+    await page.getByLabel('Õpetaja / juhendaja',{exact:true}).selectOption('Andres Savi');
     await page.locator('#record-form button[type=submit]').click();
     await page.locator('#groups').getByText('Kunstiring').waitFor();
     await page.getByRole('link',{name:'Tunniplaan',exact:true}).click();
@@ -184,6 +185,7 @@ try {
     assert.ok(filteredRows.every(row=>row.includes('Andres Savi')));
     await page.locator('#grid-teacher').selectOption('');
     await page.locator('#draft-grid button').first().click();
+    await page.locator('#lesson-subject-choice').selectOption({label:'Sisesta uus õppeaine'});
     await page.locator('#lesson-subject').fill('Kontrolltund');
     await page.getByRole('button',{name:'Salvesta tund',exact:true}).click();
     assert.equal(await page.locator('#week-preview').getByText('Kontrolltund').count(),1);
@@ -195,6 +197,7 @@ try {
     assert.equal(await page.locator('#draft-grid #lesson-editor').count(),0);
     assert.equal(await page.locator('#lesson-title').textContent(),'Muuda tundi');
     const beforeCount=await page.locator('#lesson-list .line').count();
+    await page.locator('#lesson-subject-choice').selectOption({label:'Sisesta uus õppeaine'});
     await page.locator('#lesson-subject').fill('Nimekirjast muudetud tund');
     await page.getByRole('button',{name:'Salvesta tund',exact:true}).click();
     assert.equal(await page.locator('#lesson-list .line').count(),beforeCount);
