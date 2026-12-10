@@ -102,7 +102,7 @@ try {
   assert.match(await adminPage.locator('#week-preview').textContent(),/Muudetud LÕK-tund/);
   await adminPage.locator('#draft-note').fill('Kontrollitud märkus');
   assert.match(await adminPage.locator('#draft-state').textContent(),/Salvestamata/);
-  await adminPage.getByText('Muudatused on serverisse salvestatud.',{exact:true}).waitFor();
+  await adminPage.getByText('Muudatused on salvestatud ja avalik tunniplaan uuendatud.',{exact:true}).waitFor();
   assert.match(await adminPage.locator('#draft-state').textContent(),/serverisse salvestatud/);
   assert.deepEqual(draft.data.rooms,['Muusikaklass']);
   assert.equal(draft.data.extraNote,'Kontrollitud märkus');
@@ -129,15 +129,9 @@ try {
   await adminPage.waitForFunction(()=>document.querySelector('#import-apply').disabled);
   assert.equal(await adminPage.locator('#import-file').inputValue(),'');
   assert.equal(await adminPage.locator('#draft-grid').getByText('Rakendamata import').count(),0);
-  await adminPage.getByText('Avaliku tunniplaani uuendamine',{exact:true}).click();
-  await adminPage.getByText('Muudatused on serverisse salvestatud.',{exact:true}).waitFor();
-  await adminPage.locator('#version-name').fill('Testversioon');
-  await adminPage.locator('#version-effective').fill('2026-12-02');
-  await adminPage.getByRole('button',{name:'Salvesta versioon'}).click();
-  await adminPage.getByRole('button',{name:'Avalda',exact:true}).click();
-  await adminPage.getByRole('button',{name:'Avaldatud',exact:true}).waitFor();
   assert.equal(publication.data.lokLessons.find(l=>l.day===1&&l.period===1).subject,'Muudetud LÕK-tund');
-  assert.equal(publication.effective_from,'2026-12-02');
+  assert.match(publication.effective_from,/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(publication.data.rooms,undefined);
   assert.equal(publication.data.extraNote,'Kontrollitud märkus');
   await adminPage.close();
   for(const width of [1440,390]){
@@ -172,7 +166,6 @@ try {
     await page.getByRole('button',{name:'Teisipäev',exact:true}).click();
     await page.locator('#filter-class').selectOption('1');
     assert.equal(await page.locator('#draft-grid thead th').count(),2);
-    assert.ok(await page.locator('#checked').isDisabled());
     await page.locator('#grid-teacher').selectOption('Andres Savi');
     assert.ok(await page.locator('#draft-grid button').count()<8);
     const filteredRows=await page.locator('#lesson-list .name').allTextContents();
@@ -197,8 +190,6 @@ try {
     assert.equal(await page.locator('#lesson-list .line').count(),beforeCount);
     assert.equal(await page.locator('#week-preview').getByText('Nimekirjast muudetud tund',{exact:true}).count(),1);
     await page.locator('#filter-class').selectOption('');
-    await page.locator('#checked').check();
-    assert.match(await page.locator('#review-progress').textContent(),/1 \/ 5/);
     const changed=structuredClone(seed);
     for(const l of changed.lessons)if(l.period===1&&l.class===1)l.subject='Avaldatud tund';
     changed.lokLessons=[{day:3,period:1,subject:'Avaldatud LÕK-tund',note:'Rühmatund',color:'#66FF99'}];
