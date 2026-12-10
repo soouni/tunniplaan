@@ -8,7 +8,15 @@ export function createCloud(fetcher=globalThis.fetch){
   const headers={apikey:key,'Content-Type':'application/json'};
   if(bearer)headers.Authorization='Bearer '+bearer;
   if(prefer)headers.Prefer=prefer;
-  const r=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+  let r;
+  try {
+   r=await fetcher(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(12000)});
+  } catch(error) {
+   if(error.name==='TimeoutError')throw Error('Server ei vastanud õigel ajal. Proovi uuesti.');
+   if(error instanceof TypeError)throw Error('Ühendus serveriga katkes. Proovi uuesti.');
+   throw error;
+  }
+  if(path==='/auth/v1/token?grant_type=password'&&[400,401].includes(r.status))throw Error('Sisselogimine ebaõnnestus. Kontrolli e-posti aadressi ja parooli.');
   if(!r.ok)throw Error(r.status===401?'Sisselogimine ebaõnnestus või aegus.':'Serveri päring ebaõnnestus ('+r.status+').');
   return r.status===204?null:r.json();
  }

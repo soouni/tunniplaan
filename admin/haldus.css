@@ -102,3 +102,13 @@ dialog{max-width:min(95vw,520px);border:1px solid #cad7e0;border-radius:12px;col
 .draft-banner a {
   margin-inline-start: .5em;
 }
+
+.admin-signed-in #cloud-login,
+.admin-signed-in #recovery-request {
+  display: none;
+}
+#login-status:not(:empty) {
+  padding: 10px 12px;
+  background: #e6f0f7;
+  border-radius: 8px;
+}

@@ -283,7 +283,8 @@ function updateDraftState(){
 document.addEventListener('schedule-events-changed',updateDraftState);
 function cloudButtons(){
  updateDraftState();
- $('account').textContent=connected?'Minu konto':'Logi sisse';
+ $('account').textContent=connected?'Sisse logitud':'Logi sisse';
+ document.body.classList.toggle('admin-signed-in',connected);
  for(const id of ['cloud-load','cloud-logout'])$(id).disabled=busy||!connected;
  $('cloud-login').querySelector('button').disabled=busy||connected;
 }
@@ -304,16 +305,30 @@ async function loadDraft(){
 $('cloud-login').onsubmit=e=>{
  e.preventDefault();
  cloudAction(async()=>{
+  const loginStatus=$('login-status');
+  loginStatus.textContent='Kontrollin sisselogimisandmeid…';
+  let authenticated=false;
   try{
    await cloud.login($('cloud-email').value,$('cloud-password').value);
-   try{await loadVersions();}catch(error){await cloud.logout().catch(()=>{});throw error;}
+   authenticated=true;
    connected=true;
+   cloudButtons();
+   loginStatus.textContent='Sisse logitud. Laadin serveri andmeid…';
+   const tasks=[loadVersions()];
    if(hasDraftChanges()){
-    if(state)renderVersions();
     $('cloud-status').textContent='Lehel on enne sisselogimist tehtud muudatusi. Serveri mustandi saad avada pärast kinnitamist.';
-   }else await loadDraft();
-  }finally{$('cloud-password').value='';}
- });
+   }else tasks.push(loadDraft());
+   const [versionsResult,draftResult]=await Promise.allSettled(tasks);
+   if(state)renderVersions();
+   loginStatus.textContent='Sisse logitud.';
+   if(draftResult?.status==='rejected'){
+    $('cloud-status').textContent='Mustand jäi avamata. '+draftResult.reason.message;
+   }
+   if(versionsResult.status==='rejected'){
+    $('version-status').textContent='Versioone ei õnnestunud laadida. '+versionsResult.reason.message;
+   }
+  }finally{if(authenticated)$('cloud-password').value='';}
+ },'login-status');
 };
 $('cloud-load').onclick=()=>cloudAction(async()=>{
  if(hasDraftChanges()&&!confirm('Lehel on salvestamata muudatused. Kas asendada need serveri mustandiga?'))return;
@@ -338,7 +353,7 @@ function saveDraft(){
  });
 }
 $('draft-retry').onclick=saveDraft;
-$('cloud-logout').onclick=()=>cloudAction(async()=>{try{await cloud.logout();}finally{connected=false;revision=null;reviewedDays.clear();clearPendingImport();versions.splice(0);if(state){renderVersions();renderDayReview();}$('cloud-status').textContent='Välja logitud. Lehe kohalik mustand jääb alles kuni värskendamiseni.';}});
+$('cloud-logout').onclick=()=>cloudAction(async()=>{try{await cloud.logout();}finally{connected=false;revision=null;$('login-status').textContent='Välja logitud.';reviewedDays.clear();clearPendingImport();versions.splice(0);if(state){renderVersions();renderDayReview();}$('cloud-status').textContent='Välja logitud. Lehe kohalik mustand jääb alles kuni värskendamiseni.';}});
 cloudButtons();
 
 async function loadVersions(){
