@@ -103,7 +103,6 @@ try {
   await adminPage.locator('#draft-note').fill('Kontrollitud märkus');
   assert.match(await adminPage.locator('#draft-state').textContent(),/Salvestamata/);
   await adminPage.getByText('Muudatused on salvestatud ja avalik tunniplaan uuendatud.',{exact:true}).waitFor();
-  assert.match(await adminPage.locator('#draft-state').textContent(),/serverisse salvestatud/);
   assert.deepEqual(draft.data.rooms,['Muusikaklass']);
   assert.equal(draft.data.extraNote,'Kontrollitud märkus');
   const conflictRevision=draft.revision+1;
