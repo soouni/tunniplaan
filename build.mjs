@@ -21,9 +21,11 @@ const adminEditor=fs.readFileSync('admin/teacher-ui.mjs','utf8')
 const adminEditorHash=createHash('sha256').update(adminEditor).digest('hex').slice(0,12);
 fs.writeFileSync('dist/admin/teacher-ui.mjs',adminEditor);
 const adminNavHash=createHash('sha256').update(fs.readFileSync('admin/haldus.mjs')).digest('hex').slice(0,12);
+const adminStyleHash=createHash('sha256').update(fs.readFileSync('admin/haldus.css')).digest('hex').slice(0,12);
 const adminPage=fs.readFileSync('admin/mustandid.html','utf8')
   .replace('./teacher-ui.mjs', './teacher-ui.mjs?v='+adminEditorHash)
-  .replace('./haldus.mjs', './haldus.mjs?v='+adminNavHash);
+  .replace('./haldus.mjs', './haldus.mjs?v='+adminNavHash)
+  .replace('./haldus.css', './haldus.css?v='+adminStyleHash);
 fs.writeFileSync('dist/admin/index.html',adminPage);
 fs.writeFileSync('dist/admin/mustandid.html',adminPage);
 await build({entryPoints:['admin/pdf-reader.mjs'],outfile:'dist/admin/pdf-reader-built.mjs',bundle:true,minify:true,format:'esm',target:'es2022',platform:'browser',plugins:[workerText],external:['node:*'],legalComments:'inline'});

@@ -240,16 +240,18 @@ try {
     assert.ok(filteredRows.every(row=>row.includes('Andres Savi')));
     await page.locator('#grid-teacher').selectOption('');
     await page.locator('#draft-grid button').first().click();
+    assert.ok(await page.locator('#lesson-editor').evaluate(dialog=>dialog.open&&dialog.scrollWidth<=dialog.clientWidth));
+    await page.screenshot({path:'screenshots/muuda-tundi-'+width+'.png'});
     await page.locator('#lesson-subject-choice').selectOption({label:'Sisesta uus õppeaine'});
     await page.locator('#lesson-subject').fill('Kontrolltund');
     await page.getByRole('button',{name:'Salvesta tund',exact:true}).click();
     assert.equal(await page.locator('#week-preview').getByText('Kontrolltund').count(),1);
-    // Regression: opening a grid editor then editing from the list must return
-    // the shared form to its normal location and update the existing lesson.
+    // The lesson list opens the same dialog and updates the existing lesson.
     await page.locator('#draft-grid button').first().click();
+    await page.locator('#lesson-cancel').click();
     await page.getByText('Tundide nimekiri',{exact:true}).click();
     await page.locator('#lesson-list').getByRole('button',{name:'Muuda',exact:true}).first().click();
-    assert.equal(await page.locator('#draft-grid #lesson-editor').count(),0);
+    assert.ok(await page.locator('#lesson-editor').isVisible());
     assert.equal(await page.locator('#lesson-title').textContent(),'Muuda tundi');
     const beforeCount=await page.locator('#lesson-list .line').count();
     await page.locator('#lesson-subject-choice').selectOption({label:'Sisesta uus õppeaine'});
