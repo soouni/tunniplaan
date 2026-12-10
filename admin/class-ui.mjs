@@ -1,3 +1,5 @@
+export const groupDays = ['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede'];
+
 // Class numbers are shared with the lesson grid. Group membership uses those same numbers.
 export function bindClasses(getState, commit) {
   const byId = id => document.getElementById(id);
@@ -45,10 +47,24 @@ export function bindClasses(getState, commit) {
       const groups = state.groups ?? [], item = groups.find(g => g.id === key);
       const name = field('Rühm','text',item?.name), teacher = teacherField('Õpetaja / juhendaja',item?.teacher,state.teachers);
       const grades = field('Klassid',null,item?.classes ?? [],state.classes);
+      const dayFields = document.createElement('fieldset');
+      dayFields.className = 'group-days';
+      const legend = document.createElement('legend');
+      legend.textContent = 'Nädalapäevad';
+      dayFields.append(legend);
+      groupDays.forEach((day,index)=>{
+        const label=document.createElement('label'), check=document.createElement('input');
+        check.type='checkbox';
+        check.value=String(index+1);
+        check.checked=item?.days?.includes(index+1)??false;
+        label.append(check,day);
+        dayFields.append(label);
+      });
+      byId('record-fields').append(dayFields);
       name.required = true;
       save = () => {
         if (!name.value.trim()) throw Error('Sisesta rühma nimi.');
-        const data = {id:key ?? crypto.randomUUID(), name:name.value.trim(), teacher:teacher.value.trim(), classes:Array.from(grades.selectedOptions,o=>Number(o.value))};
+        const data = {id:key ?? crypto.randomUUID(), name:name.value.trim(), teacher:teacher.value.trim(), classes:Array.from(grades.selectedOptions,o=>Number(o.value)),days:Array.from(dayFields.querySelectorAll('input:checked'),input=>Number(input.value))};
         return {...state, groups:item ? groups.map(g => g.id === key ? data : g) : [...groups,data]};
       };
     } else {
@@ -91,7 +107,7 @@ export function bindClasses(getState, commit) {
         commit({...state,classes:state.classes.filter(c=>c!==n),classDetails:details});
       });
     }
-    for (const g of state.groups ?? []) row('groups',[g.name,g.teacher || '—',g.classes.join(', ') || '—'],()=>edit(true,g.id),()=>{
+    for (const g of state.groups ?? []) row('groups',[g.name,g.teacher || '—',g.classes.join(', ') || '—',(g.days??[]).map(day=>groupDays[day-1]).join(', ') || '—'],()=>edit(true,g.id),()=>{
       if (confirm('Kustuta rühm '+g.name+'?')) commit({...state,groups:state.groups.filter(item=>item.id!==g.id)});
     });
   };

@@ -153,7 +153,8 @@ function initLessons(){
 const newSubjectOption='__uus_oppeaine__';
 let lessonTeachers=[];
 function setLessonSubject(value){
- const choices=catalog(state).subjects.map(({name})=>[name,name]);
+ const names=new Set([...catalog(state).subjects.map(({name})=>name),...(state.groups??[]).map(group=>group.name)]);
+ const choices=[...names].sort((a,b)=>a.localeCompare(b,'et')).map(name=>[name,name]);
  options('lesson-subject-choice',[['','Vali õppeaine'],...choices,[newSubjectOption,'Sisesta uus õppeaine']]);
  $('lesson-subject-choice').value=value;
  $('lesson-subject').value='';
@@ -188,7 +189,26 @@ $('lesson-teacher-add').onclick=()=>{
  if(name)lessonTeachers.push(name);
  renderLessonTeachers();
 };
-function resetLesson(){returnLessonEditor();lessonEditing=null;$('lesson-swap').hidden=true;$('lesson-title').textContent='Lisa tund';$('lesson-class').value=$('filter-class').value||state.classes[0];$('lesson-day').value=$('filter-day').value;$('lesson-period').value='1';setLessonSubject('');$('lesson-review').checked=false;lessonTeachers=[];renderLessonTeachers();$('lesson-error').textContent='';}
+function setLessonGroup(id=''){
+ const groups=[...(state.groups??[])].sort((a,b)=>a.name.localeCompare(b.name,'et'));
+ options('lesson-group',[['','Tavaline tund'],...groups.map(group=>[group.id,group.name])]);
+ $('lesson-group').value=groups.some(group=>group.id===id)?id:'';
+}
+$('lesson-group').onchange=()=>{
+ const group=(state.groups??[]).find(item=>item.id===$('lesson-group').value);
+ if(!group)return;
+ setLessonSubject(group.name);
+ lessonTeachers=group.teacher?[group.teacher]:[];
+ renderLessonTeachers();
+};
+function assignLessonGroup(lesson){
+ const group=(state.groups??[]).find(item=>item.id===$('lesson-group').value);
+ if(!group){delete lesson.groupId;return;}
+ if(group.classes.length&&!group.classes.includes(lesson.class))throw Error('Valitud klass ei kuulu sellesse rühma.');
+ if(group.days?.length&&!group.days.includes(lesson.day))throw Error('See rühm ei käi valitud nädalapäeval.');
+ lesson.groupId=group.id;
+}
+function resetLesson(){returnLessonEditor();lessonEditing=null;$('lesson-swap').hidden=true;$('lesson-title').textContent='Lisa tund';$('lesson-class').value=$('filter-class').value||state.classes[0];$('lesson-day').value=$('filter-day').value;$('lesson-period').value='1';setLessonGroup();setLessonSubject('');$('lesson-review').checked=false;lessonTeachers=[];renderLessonTeachers();$('lesson-error').textContent='';}
 function renderDraftGrid(){
  returnLessonEditor();
  const names=[...state.teachers].sort((a,b)=>a.name.localeCompare(b.name,'et'));
@@ -207,7 +227,7 @@ function renderDraftGrid(){
  b.onclick=()=>{resetLesson();
  const editRow=table.insertRow(row.rowIndex+1);editRow.className='inline-editor';
  const cell=editRow.insertCell();cell.colSpan=classes.length+1;cell.append($('lesson-editor'));
- lessonEditing=l?i:null;$('lesson-swap').hidden=!l;$('lesson-title').textContent=l?'Muuda tundi':'Lisa tund';$('lesson-class').value=cls;$('lesson-day').value=day;$('lesson-period').value=period;setLessonSubject(l?.subject||'');$('lesson-review').checked=!!l?.reviewRequired;lessonTeachers=[...(l?.teachers??[])];renderLessonTeachers();$('lesson-subject-choice').focus();};td.append(b);}
+ lessonEditing=l?i:null;$('lesson-swap').hidden=!l;$('lesson-title').textContent=l?'Muuda tundi':'Lisa tund';$('lesson-class').value=cls;$('lesson-day').value=day;$('lesson-period').value=period;setLessonGroup(l?.groupId);setLessonSubject(l?.subject||'');$('lesson-review').checked=!!l?.reviewRequired;lessonTeachers=[...(l?.teachers??[])];renderLessonTeachers();$('lesson-subject-choice').focus();};td.append(b);}
  if(period<7){const rr=body.insertRow();rr.className='recess';rr.insertCell().textContent='Vahetund';const td=rr.insertCell();td.colSpan=classes.length;td.textContent=times[period-1][1]+'–'+times[period][0];}
  }
  $('draft-grid').replaceChildren(table);renderDayButtons();
@@ -230,7 +250,7 @@ function renderLessons(){
   updateDraftState();renderDayButtons();renderPreview();
  });
 
- setLessonSubject('');
+ setLessonGroup();setLessonSubject('');
  lessonTeachers=[];renderLessonTeachers();
  const issues=inspectLessons(state);const labels={invalid:'Vigane kirje','duplicate-slot':'Topeltkirje',review:'Vajab kontrolli','unknown-teacher':'Tundmatu õpetaja','possible-teacher-overlap':'Võimalik õpetaja kattuvus'};
  const counts={};for(const i of issues)counts[i.type]=(counts[i.type]||0)+1;
@@ -241,7 +261,7 @@ function renderLessons(){
  for(const {l,i} of rows){
  const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=l.period+'. '+l.subject+' — '+(l.teachers.join(', ')||'õpetaja määramata');
  const flags=issues.filter(x=>x.index===i||x.indices?.includes(i));if(flags.length){const note=document.createElement('span');note.className='muted';note.textContent=[...new Set(flags.map(x=>labels[x.type]))].join(', ');row.append(label,note);}else row.append(label);
- const edit=document.createElement('button');edit.textContent='Muuda';edit.onclick=()=>{resetLesson();lessonEditing=i;$('lesson-swap').hidden=false;$('lesson-title').textContent='Muuda tundi';$('lesson-class').value=l.class;$('lesson-day').value=l.day;$('lesson-period').value=l.period;setLessonSubject(l.subject);$('lesson-review').checked=!!l.reviewRequired;lessonTeachers=[...l.teachers];renderLessonTeachers();$('lesson-subject-choice').focus();};
+ const edit=document.createElement('button');edit.textContent='Muuda';edit.onclick=()=>{resetLesson();lessonEditing=i;$('lesson-swap').hidden=false;$('lesson-title').textContent='Muuda tundi';$('lesson-class').value=l.class;$('lesson-day').value=l.day;$('lesson-period').value=l.period;setLessonGroup(l.groupId);setLessonSubject(l.subject);$('lesson-review').checked=!!l.reviewRequired;lessonTeachers=[...l.teachers];renderLessonTeachers();$('lesson-subject-choice').focus();};
  const del=document.createElement('button');del.textContent='Kustuta';del.onclick=()=>{if(!confirm('Eemalda tund mustandist?'))return;state=removeLesson(state,i);resetLesson();render();};row.append(edit,del);list.append(row);
  }if(!rows.length)list.textContent='Sellel päeval tunde ei ole.';renderDraftGrid();
 }
@@ -277,6 +297,7 @@ $('swap-form').onsubmit=event=>{
 };
 $('lesson-cancel').onclick=resetLesson;
 $('lesson-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{const lesson={...(lessonEditing===null?{}:state.lessons[lessonEditing]),class:Number($('lesson-class').value),day:Number($('lesson-day').value),period:Number($('lesson-period').value),subject:($('lesson-subject-choice').value===newSubjectOption?$('lesson-subject').value:$('lesson-subject-choice').value).trim(),teachers:[...new Set([...lessonTeachers,$('lesson-teachers').value].filter(Boolean))],reviewRequired:$('lesson-review').checked};if(!lesson.reviewRequired)delete lesson.unverifiedTeacherLabels;
+ assignLessonGroup(lesson);
  state=editLesson(state,lessonEditing??state.lessons.length,lesson).data;if($('filter-class').value)$('filter-class').value=lesson.class;$('filter-day').value=lesson.day;resetLesson();render();}catch(e){$('lesson-error').textContent=e.message==='Invalid or occupied slot'?'Tunnilahter on vigane või juba hõivatud.':e.message;}};
 
 function renderPreview(){
@@ -356,7 +377,7 @@ function restoreLocalDraft(){
 }
 function publicSchedule(){
  const {title,extraNote,classes,teachers,lessons,lokLessons}=state;
- return {title,extraNote,classes,teachers:teachers.map(({name,color})=>({name,color})),lessons,lokLessons,events:getEvents()};
+ return {title,extraNote,classes,teachers:teachers.map(({name,color})=>({name,color})),lessons:lessons.map(({groupId,...lesson})=>lesson),lokLessons,events:getEvents()};
 }
 let savedPublic=null;
 window.addEventListener('beforeunload',event=>{

@@ -150,3 +150,18 @@ dialog{max-width:min(95vw,520px);border:1px solid #cad7e0;border-radius:12px;col
 .teacher-search #count {
   color: #536b80;
 }
+
+.group-days {
+  min-width: 0;
+  border: 1px solid #d6e1e8;
+  border-radius: 8px;
+}
+#record-fields .group-days label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#record-fields .group-days input {
+  width: 20px;
+  min-height: 20px;
+}
