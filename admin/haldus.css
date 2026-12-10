@@ -112,3 +112,27 @@ dialog{max-width:min(95vw,520px);border:1px solid #cad7e0;border-radius:12px;col
   background: #e6f0f7;
   border-radius: 8px;
 }
+
+.teacher-subjects {
+  flex: 1 1 100%;
+  min-width: 0;
+  border: 1px solid #d6e1e8;
+  border-radius: 8px;
+}
+.teacher-subjects legend { font-weight: 650; }
+#teacher-subject-list { list-style: none; padding: 0; margin: 0; }
+#teacher-subject-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+.teacher-subject-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.teacher-subject-controls > div { min-width: 0; }
+#teacher-subject { min-width: 0; width: 100%; }

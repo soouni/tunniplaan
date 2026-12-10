@@ -84,6 +84,17 @@ try {
   await adminPage.locator('#cloud-password').fill('test');
   await adminPage.getByRole('button',{name:'Logi sisse'}).click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 1'));
+  await adminPage.getByRole('link',{name:'Õpetajad',exact:true}).click();
+  const teacherRow=adminPage.locator('#teachers tr').filter({hasText:'Anne Gomaa'});
+  await teacherRow.getByRole('button',{name:'Muuda Anne Gomaa',exact:true}).click();
+  await adminPage.getByRole('button',{name:'Eemalda Mulgi folklooriõpetus'}).click();
+  await adminPage.locator('#teacher-subject').selectOption({label:'Bioloogia'});
+  await adminPage.getByRole('button',{name:'+ Lisa aine',exact:true}).click();
+  await adminPage.locator('#teacher-form').getByRole('button',{name:'Salvesta',exact:true}).click();
+  await teacherRow.getByText('Bioloogia',{exact:true}).waitFor();
+  await adminPage.getByText('Muudatused on serverisse salvestatud.',{exact:true}).waitFor();
+  assert.deepEqual(draft.data.teachers.find(teacher=>teacher.name==='Anne Gomaa').subjects,['Bioloogia']);
+  assert.equal(publication,null);
   const roomsLink=adminPage.getByRole('link',{name:'Ruumid',exact:true});
   const scheduleLink=adminPage.getByRole('link',{name:'Tunniplaan',exact:true});
   await roomsLink.click();

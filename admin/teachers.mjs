@@ -5,7 +5,7 @@ export function normalizeColor(value){if(typeof value!=="string"||!/^#[0-9a-f]{6
 
 export function teacherKey(name){return normalizeName(name).toLocaleLowerCase("et");}
 
-export function saveTeacher(teachers,previousName,input){const name=normalizeName(input.name),color=normalizeColor(input.color);const oldKey=previousName==null?null:teacherKey(previousName);if(oldKey!==null&&!teachers.some(t=>teacherKey(t.name)===oldKey))throw new Error("Õpetajat ei leitud");if(teachers.some(t=>teacherKey(t.name)===teacherKey(name)&&teacherKey(t.name)!==oldKey))throw new Error("Õpetaja on juba olemas");return oldKey===null?[...teachers,{name,color}]:teachers.map(t=>teacherKey(t.name)===oldKey?{...t,name,color}:t);}
+export function saveTeacher(teachers,previousName,input){const name=normalizeName(input.name),color=normalizeColor(input.color);const subjects=input.subjects===undefined?{}:{subjects:[...new Set(input.subjects)]};const oldKey=previousName==null?null:teacherKey(previousName);if(oldKey!==null&&!teachers.some(t=>teacherKey(t.name)===oldKey))throw new Error("Õpetajat ei leitud");if(teachers.some(t=>teacherKey(t.name)===teacherKey(name)&&teacherKey(t.name)!==oldKey))throw new Error("Õpetaja on juba olemas");return oldKey===null?[...teachers,{name,color,...subjects}]:teachers.map(t=>teacherKey(t.name)===oldKey?{...t,name,color,...subjects}:t);}
 
 export function updateTeacher(state,previousName,input){const teachers=saveTeacher(state.teachers,previousName,input);const name=normalizeName(input.name);const lessons=previousName==null?state.lessons:state.lessons.map(l=>({...l,teachers:l.teachers.map(t=>teacherKey(t)===teacherKey(previousName)?name:t)}));return {...state,teachers,lessons};}
 

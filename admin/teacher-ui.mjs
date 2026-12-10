@@ -12,10 +12,11 @@ import {effectiveSnapshot,preview} from './versions.mjs';
 import {prepareImport} from './import-model.mjs';
 const $=id=>document.getElementById(id);
 let state=null,editing=null;
+let selectedSubjects=[];
 const form=$('teacher-form'), submit=form.querySelector('[type=submit]');
 const renderRooms=bindRooms(()=>state,rooms=>{state={...state,rooms};updateDraftState();});
 const renderClasses=bindClasses(()=>state,next=>{state=next;initLessons();render();});
-$('add-teacher').onclick=()=>{reset();$('teacher-dialog').showModal();$('name').focus();};
+$('add-teacher').onclick=()=>{if(!state)return;reset();selectedSubjects=[];renderTeacherSubjects();$('teacher-dialog').showModal();$('name').focus();};
 function reset(){$('teacher-dialog').close();editing=null;form.reset();$('form-title').textContent='Lisa õpetaja';$('error').textContent='';}
 const metadataFields=[['draft-title','title'],['draft-note','extraNote']];
 for(const [id,key] of metadataFields){
@@ -26,8 +27,45 @@ function returnLessonEditor(){
  const row=editor.closest('.inline-editor');
  if(row){$('editor-home').before(editor);row.remove();}
 }
+function teacherSubjects(teacher, lessons=state.lessons.filter(
+ lesson=>lesson.teachers.some(name=>teacherKey(name)===teacherKey(teacher.name))
+)){
+ return teacher.subjects ?? [...new Set(lessons.map(lesson=>lesson.subject))];
+}
+function renderTeacherSubjects(){
+ const picker=$('teacher-subject');
+ const available=catalog(state).subjects.filter(({name})=>!selectedSubjects.includes(name));
+ picker.replaceChildren(new Option('Vali õppeaine',''),...available.map(({name})=>new Option(name,name)));
+ picker.disabled=!available.length;
+ $('teacher-subject-add').disabled=true;
+ const list=$('teacher-subject-list');
+ list.replaceChildren();
+ for(const name of [...selectedSubjects].sort((a,b)=>a.localeCompare(b,'et'))){
+  const item=document.createElement('li'), remove=document.createElement('button');
+  remove.type='button';
+  remove.textContent='−';
+  remove.setAttribute('aria-label','Eemalda '+name);
+  remove.onclick=()=>{
+   selectedSubjects=selectedSubjects.filter(subject=>subject!==name);
+   renderTeacherSubjects();
+   picker.focus();
+  };
+  item.append(document.createTextNode(name),remove);
+  list.append(item);
+ }
+}
+$('teacher-subject').onchange=event=>{$('teacher-subject-add').disabled=!event.target.value;};
+$('teacher-subject-add').onclick=()=>{
+ const picker=$('teacher-subject');
+ if(!picker.value)return;
+ selectedSubjects.push(picker.value);
+ renderTeacherSubjects();
+ picker.focus();
+};
 function openTeacherEditor(teacher, field){
  editing=teacher.name;
+ selectedSubjects=[...teacherSubjects(teacher)];
+ renderTeacherSubjects();
  $('name').value=teacher.name;
  $('color').value=teacher.color;
  $('form-title').textContent='Muuda õpetajat';
@@ -60,7 +98,7 @@ function render(){
   swatch.onclick=()=>openTeacherEditor(t,'color');
   colorCell.append(swatch);
   row.insertCell().textContent=t.name;
-  row.insertCell().textContent=[...new Set(lessons.map(l=>l.subject))].sort((a,b)=>a.localeCompare(b,'et')).join(', ') || '—';
+  row.insertCell().textContent=[...teacherSubjects(t,lessons)].sort((a,b)=>a.localeCompare(b,'et')).join(', ') || '—';
   row.insertCell().textContent=new Set(lessons.map(l=>l.day+'-'+l.period)).size;
   const badge=document.createElement('span');badge.className='badge';badge.textContent='Aktiivne';row.insertCell().append(badge);
   const edit=document.createElement('button');edit.textContent='Muuda';edit.setAttribute('aria-label','Muuda '+t.name);edit.onclick=()=>openTeacherEditor(t,'name');
@@ -86,7 +124,7 @@ function renderCatalog(){
   row.append(label,count,edit);list.append(row);
  }
 }
-form.addEventListener('submit',e=>{e.preventDefault();if(!state)return;try{state=updateTeacher(state,editing,{name:$('name').value,color:$('color').value});reset();render();$('status').textContent='Muudatus tehtud arendusvaates.';}catch(e){$('error').textContent=e.message;}});
+form.addEventListener('submit',e=>{e.preventDefault();if(!state)return;try{state=updateTeacher(state,editing,{name:$('name').value,color:$('color').value,subjects:selectedSubjects});reset();render();$('status').textContent='Muudatus tehtud arendusvaates.';}catch(e){$('error').textContent=e.message;}});
 $('cancel').onclick=reset;$('search').oninput=()=>{if(state)render();};
 
 const days=['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede'];
@@ -248,7 +286,7 @@ let pendingPublication=null, publicUpdated=false;
 
 function publicSchedule(){
  const {title,extraNote,classes,teachers,lessons,lokLessons}=state;
- return {title,extraNote,classes,teachers,lessons,lokLessons,events:getEvents()};
+ return {title,extraNote,classes,teachers:teachers.map(({name,color})=>({name,color})),lessons,lokLessons,events:getEvents()};
 }
 let savedPublic=null;
 window.addEventListener('beforeunload',event=>{
