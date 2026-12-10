@@ -14,8 +14,10 @@ fs.copyFileSync('base.css','dist/base.css');
 fs.cpSync('admin','dist/admin',{recursive:true,filter:p=>!p.endsWith('.test.mjs')});
 // The integrated editor is the administrator entry point. Keep the original offline editor available separately.
 const classEditorHash=createHash('sha256').update(fs.readFileSync('admin/class-ui.mjs')).digest('hex').slice(0,12);
+const lessonModelHash=createHash('sha256').update(fs.readFileSync('admin/lesson-model.mjs')).digest('hex').slice(0,12);
 const adminEditor=fs.readFileSync('admin/teacher-ui.mjs','utf8')
-  .replace('./class-ui.mjs', './class-ui.mjs?v='+classEditorHash);
+  .replace('./class-ui.mjs', './class-ui.mjs?v='+classEditorHash)
+  .replace('./lesson-model.mjs', './lesson-model.mjs?v='+lessonModelHash);
 const adminEditorHash=createHash('sha256').update(adminEditor).digest('hex').slice(0,12);
 fs.writeFileSync('dist/admin/teacher-ui.mjs',adminEditor);
 const adminNavHash=createHash('sha256').update(fs.readFileSync('admin/haldus.mjs')).digest('hex').slice(0,12);
