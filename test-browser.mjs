@@ -79,6 +79,11 @@ try {
   await adminPage.getByText('Tunnid vahetatud mustandis.').waitFor();
   assert.notEqual(await firstSlot.textContent(),originalFirst);
   await adminPage.reload();
+  await adminPage.getByText(/Muudatused taastati sellest brauseri vahelehest/).waitFor();
+  await adminPage.locator('#filter-class').selectOption('1');
+  assert.notEqual(await firstSlot.textContent(),originalFirst);
+  await adminPage.evaluate(()=>sessionStorage.removeItem('halliste-admin-unsaved-v1'));
+  await adminPage.reload();
   await adminPage.locator('#draft-grid table').waitFor();
   await adminPage.locator('#cloud-email').fill('admin@example.invalid');
   await adminPage.locator('#cloud-password').fill('test');

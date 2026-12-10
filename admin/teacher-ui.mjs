@@ -322,6 +322,38 @@ let revision=null,connected=false,busy=false;
 let saveTimer, saveError=null, saving=false;
 let pendingPublication=null, publicUpdated=false;
 
+const recoveryKey='halliste-admin-unsaved-v1';
+let recoveryRevision=null;
+let restoredLocally=false;
+function persistLocalDraft(){
+ try {
+  if(!hasDraftChanges()&&!pendingPublication){
+   sessionStorage.removeItem(recoveryKey);
+   return;
+  }
+  sessionStorage.setItem(recoveryKey,JSON.stringify({
+   state,events:getEvents(),savedDraft,savedPublic,pendingPublication,
+   revision:revision??recoveryRevision
+  }));
+ } catch {
+  // Browser storage can be disabled or full; the navigation warning still applies.
+ }
+}
+function restoreLocalDraft(){
+ try {
+  const local=JSON.parse(sessionStorage.getItem(recoveryKey));
+  if(!local||!Array.isArray(local.state?.lessons)||!Array.isArray(local.events))return;
+  state=withLok(local.state);
+  restoreEvents(local.events);
+  savedDraft=local.savedDraft;
+  savedPublic=local.savedPublic;
+  pendingPublication=local.pendingPublication;
+  recoveryRevision=local.revision;
+  restoredLocally=true;
+ } catch {
+  // An unreadable local copy must not prevent the timetable from opening.
+ }
+}
 function publicSchedule(){
  const {title,extraNote,classes,teachers,lessons,lokLessons}=state;
  return {title,extraNote,classes,teachers:teachers.map(({name,color})=>({name,color})),lessons,lokLessons,events:getEvents()};
@@ -330,7 +362,7 @@ let savedPublic=null;
 window.addEventListener('beforeunload',event=>{
  if(savedDraft!==null&&(draftSignature()!==savedDraft||pendingPublication)){event.preventDefault();event.returnValue='';}
 });
-try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=withLok(await response.json());savedDraft=draftSignature();initLessons();render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
+try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=withLok(await response.json());savedDraft=draftSignature();restoreLocalDraft();initLessons();render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
 
 const {createCloud}=await import('./cloud.mjs');
 const cloud=createCloud();
@@ -339,11 +371,12 @@ function hasDraftChanges(){
 }
 function updateDraftState(){
  clearTimeout(saveTimer);
+ persistLocalDraft();
  const dirty=hasDraftChanges()||Boolean(pendingPublication);
  const loaded=revision!==null;
  const message=saving?'Salvestan muudatusi…':dirty?'Salvestamata muudatused.':loaded?(publicUpdated?'Muudatused on salvestatud ja avalik tunniplaan uuendatud.':'Muudatused on serverisse salvestatud.'):'Avatud on algandmed.';
  const guidance=loaded?'':connected?' Ava serveri mustand konto vaates.':' Logi automaatseks salvestamiseks sisse.';
- $('draft-state').textContent=message+guidance+(saveError?' '+saveError:'');
+ $('draft-state').textContent=(restoredLocally?'Muudatused taastati sellest brauseri vahelehest. ':'')+message+guidance+(saveError?' '+saveError:'');
  $('draft-action').textContent=connected?'Minu konto':'Logi sisse';
  $('draft-retry').hidden=!saveError||!connected||!loaded;
  if(connected&&loaded&&dirty&&!busy&&!saveError)saveTimer=setTimeout(saveDraft,750);
@@ -361,11 +394,20 @@ async function cloudAction(fn,statusId='cloud-status'){
  busy=true;cloudButtons();
  try{await fn();}catch(e){$(statusId).textContent=e.message;}finally{busy=false;cloudButtons();}
 }
-async function loadDraft(){
+async function loadDraft({resumeLocal=false}={}){
  const before=draftSignature();
  const row=await cloud.load();
  if(before!==draftSignature())throw Error('Mustand muutus laadimise ajal. Kohalikud muudatused on alles.');
- state=withLok(row.data);revision=row.revision;saveError=null;
+ const serverState=withLok(row.data);
+ if(resumeLocal){
+  if(recoveryRevision!==row.revision&&JSON.stringify([serverState,row.events??[]])!==before){
+   throw Error('Serveris on teine seis. Sinu muudatused on selles vahelehes alles.');
+  }
+  revision=row.revision;
+  saveError=null;
+  return;
+ }
+ state=serverState;revision=row.revision;recoveryRevision=row.revision;restoredLocally=false;saveError=null;
  clearPendingImport();restoreEvents(row.events??[]);savedDraft=draftSignature();savedPublic=JSON.stringify(publicSchedule());pendingPublication=null;publicUpdated=false;
  reset();initLessons();resetLesson();render();
  $('cloud-status').textContent='Serveri mustand laaditud (rev '+revision+').';
@@ -382,7 +424,9 @@ $('cloud-login').onsubmit=e=>{
    connected=true;
    cloudButtons();
    loginStatus.textContent='Sisse logitud. Laadin serveri andmeid…';
-   if(hasDraftChanges()){
+   if((hasDraftChanges()||pendingPublication)&&recoveryRevision!==null){
+    try{await loadDraft({resumeLocal:true});}catch(error){$('cloud-status').textContent=error.message;}
+   }else if(hasDraftChanges()){
     $('cloud-status').textContent='Lehel on enne sisselogimist tehtud muudatusi. Serveri mustandi saad avada pärast kinnitamist.';
    }else{
     try{await loadDraft();}catch(error){$('cloud-status').textContent='Tunniplaani ei õnnestunud avada. '+error.message;}
@@ -410,7 +454,7 @@ function saveDraft(){
     const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'}).format(new Date());
     const snapshot=publicSignature===savedPublic?null:effectiveSnapshot(publicData,publicData.title||'Tunniplaan',date);
     const row=await cloud.save(state,publicData.events,revision);
-    revision=row.revision;savedDraft=submitted;publicUpdated=false;
+    revision=row.revision;recoveryRevision=row.revision;savedDraft=submitted;publicUpdated=false;
     if(publicSignature!==pendingPublication?.signature){
      pendingPublication=snapshot?{snapshot,signature:publicSignature}:null;
     }
@@ -427,6 +471,7 @@ function saveDraft(){
     pendingPublication=null;
     publicUpdated=true;
    }
+   restoredLocally=false;
    $('cloud-status').textContent='Mustand serverisse salvestatud (rev '+revision+').';
   }catch(error){
    saveError=(pendingPublication?'Muudatused on serveris, kuid avalik tunniplaan jäi uuendamata. ':'Automaatne salvestamine ebaõnnestus. ')+error.message;
