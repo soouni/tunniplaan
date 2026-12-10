@@ -152,3 +152,9 @@ dialog{max-width:min(95vw,520px);border:1px solid #cad7e0;border-radius:12px;col
 }
 
 #lesson-group-help { display: block; margin-top: 5px; }
+
+#lesson-delete {
+  color: #a12626;
+  border: 1px solid #d5a5a5;
+  background: #fff;
+}
