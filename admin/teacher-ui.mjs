@@ -191,8 +191,9 @@ $('lesson-teacher-add').onclick=()=>{
 };
 function setLessonGroup(id=''){
  const groups=[...(state.groups??[])].sort((a,b)=>a.name.localeCompare(b.name,'et'));
- options('lesson-group',[['','Tavaline tund'],...groups.map(group=>[group.id,group.name])]);
+ options('lesson-group',[['','Vali rühm või huviring'],...groups.map(group=>[group.id,group.name])]);
  $('lesson-group').value=groups.some(group=>group.id===id)?id:'';
+ $('lesson-group').disabled=groups.length===0;
  $('lesson-group-help').hidden=groups.length>0;
 }
 $('lesson-group').onchange=()=>{
