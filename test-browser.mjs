@@ -78,11 +78,11 @@ try {
   await adminPage.getByRole('button',{name:'Vaheta tunnid',exact:true}).click();
   await adminPage.getByText('Tunnid vahetatud mustandis.').waitFor();
   assert.notEqual(await firstSlot.textContent(),originalFirst);
-  await adminPage.locator('#filter-class').selectOption('');
+  await adminPage.reload();
+  await adminPage.locator('#draft-grid table').waitFor();
   await adminPage.locator('#cloud-email').fill('admin@example.invalid');
   await adminPage.locator('#cloud-password').fill('test');
   await adminPage.getByRole('button',{name:'Logi sisse'}).click();
-  await adminPage.locator('#cloud-load').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 1'));
   const roomsLink=adminPage.getByRole('link',{name:'Ruumid',exact:true});
   const scheduleLink=adminPage.getByRole('link',{name:'Tunniplaan',exact:true});
@@ -102,16 +102,16 @@ try {
   assert.match(await adminPage.locator('#week-preview').textContent(),/Muudetud LÕK-tund/);
   await adminPage.locator('#draft-note').fill('Kontrollitud märkus');
   assert.match(await adminPage.locator('#draft-state').textContent(),/Salvestamata/);
-  await adminPage.locator('#cloud-save').click();
-  await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 2'));
+  await adminPage.getByText('Muudatused on serverisse salvestatud.',{exact:true}).waitFor();
   assert.match(await adminPage.locator('#draft-state').textContent(),/serverisse salvestatud/);
   assert.deepEqual(draft.data.rooms,['Muusikaklass']);
   assert.equal(draft.data.extraNote,'Kontrollitud märkus');
-  draft={...draft,revision:3};
-  await adminPage.locator('#cloud-save').click();
+  const conflictRevision=draft.revision+1;
+  draft={...draft,revision:conflictRevision};
+  await adminPage.locator('#draft-note').fill('Kattuv muudatus');
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('vahepeal muutunud'));
   await adminPage.locator('#cloud-load').click();
-  await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 3'));
+  await adminPage.waitForFunction(revision=>document.querySelector('#cloud-status').textContent.endsWith('(rev '+revision+').'),conflictRevision);
   await roomsLink.click();
   await adminPage.locator('#room-list').getByText('Muusikaklass',{exact:true}).waitFor();
   await adminPage.locator('#room-list').getByRole('button',{name:'Kustuta'}).click();
@@ -133,6 +133,8 @@ try {
     await adminPage.getByRole('button',{name,exact:true}).click();
     await adminPage.locator('#checked').check();
   }
+  await adminPage.getByText('Avaliku tunniplaani uuendamine',{exact:true}).click();
+  await adminPage.getByText('Muudatused on serverisse salvestatud.',{exact:true}).waitFor();
   await adminPage.locator('#version-name').fill('Testversioon');
   await adminPage.locator('#version-effective').fill('2026-12-02');
   await adminPage.getByRole('button',{name:'Salvesta versioon'}).click();
