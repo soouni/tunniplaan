@@ -354,6 +354,7 @@ let pendingPublication=null, publicUpdated=false;
 
 const recoveryKey='halliste-admin-unsaved-v1';
 let recoveryRevision=null;
+let loadError=null;
 let restoredLocally=false;
 function persistLocalDraft(){
  try {
@@ -394,7 +395,7 @@ window.addEventListener('beforeunload',event=>{
 });
 try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('HTTP '+response.status);state=withLok(await response.json());savedDraft=draftSignature();restoreLocalDraft();initLessons();render();submit.disabled=false;$('status').textContent='Algandmed laaditud.';}catch(e){$('status').textContent='Algandmete laadimine ebaõnnestus: '+e.message;}
 
-const {createCloud}=await import('./cloud.mjs');
+const {createCloud,publishedForDate}=await import('./cloud.mjs');
 const cloud=createCloud();
 function hasDraftChanges(){
  return savedDraft!==null&&draftSignature()!==savedDraft;
@@ -404,13 +405,22 @@ function updateDraftState(){
  persistLocalDraft();
  const dirty=hasDraftChanges()||Boolean(pendingPublication);
  const loaded=revision!==null;
- const message=saving?'Salvestan muudatusi…':dirty?'Salvestamata muudatused.':loaded?(publicUpdated?'Muudatused on salvestatud ja avalik tunniplaan uuendatud.':'Muudatused on serverisse salvestatud.'):'Avatud on algandmed.';
+ const message=connected&&!loaded&&busy&&!loadError?'Avan serveri tunniplaani…':saving?'Salvestan muudatusi…':dirty?'Salvestamata muudatused.':loaded?(publicUpdated?'Muudatused on salvestatud ja avalik tunniplaan uuendatud.':'Muudatused on serverisse salvestatud.'):'Avatud on algandmed.';
  const guidance=loaded?'':connected?' Ava serveri mustand konto vaates.':' Logi automaatseks salvestamiseks sisse.';
- $('draft-state').textContent=(restoredLocally?'Muudatused taastati sellest brauseri vahelehest. ':'')+message+guidance+(saveError?' '+saveError:'');
+ $('draft-state').textContent=(restoredLocally?'Muudatused taastati sellest brauseri vahelehest. ':'')+message+guidance+(loadError?' '+loadError:saveError?' '+saveError:'');
  $('draft-action').textContent=connected?'Minu konto':'Logi sisse';
- $('draft-retry').hidden=!saveError||!connected||!loaded;
+ $('draft-retry').hidden=!connected||(!loadError&&!saveError);
+ $('draft-retry').textContent=loadError?'Proovi tunniplaan uuesti avada':'Proovi uuesti salvestada';
  if(connected&&loaded&&dirty&&!busy&&!saveError)saveTimer=setTimeout(saveDraft,750);
 }
+document.addEventListener('submit',event=>{
+ if(!connected||revision!==null||!event.target.closest('main')||
+    event.target.closest('#publication')||!event.target.closest('#teacher-form,#record-form,#lesson-form,#room-form,#event-form'))return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ loadError='Muudatuste salvestamiseks ava esmalt serveri tunniplaan.';
+ updateDraftState();
+},true);
 document.addEventListener('schedule-events-changed',updateDraftState);
 function cloudButtons(){
  updateDraftState();
@@ -426,9 +436,17 @@ async function cloudAction(fn,statusId='cloud-status'){
 }
 async function loadDraft({resumeLocal=false}={}){
  const before=draftSignature();
- const row=await cloud.load();
+ let row=await cloud.load();
+ if(!row&&!resumeLocal&&!hasDraftChanges()){
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Tallinn'}).format(new Date());
+  const published=await publishedForDate(today);
+  await cloud.initializeDraft(published?.data??state,published?.events??getEvents());
+  row=await cloud.load();
+ }
+ if(!row)throw Error('Serveri tunniplaani ei õnnestunud avada.');
  if(before!==draftSignature())throw Error('Mustand muutus laadimise ajal. Kohalikud muudatused on alles.');
  const serverState=withLok(row.data);
+ loadError=null;
  if(resumeLocal){
   if(recoveryRevision!==row.revision&&JSON.stringify([serverState,row.events??[]])!==before){
    throw Error('Serveris on teine seis. Sinu muudatused on selles vahelehes alles.');
@@ -455,11 +473,11 @@ $('cloud-login').onsubmit=e=>{
    cloudButtons();
    loginStatus.textContent='Sisse logitud. Laadin serveri andmeid…';
    if((hasDraftChanges()||pendingPublication)&&recoveryRevision!==null){
-    try{await loadDraft({resumeLocal:true});}catch(error){$('cloud-status').textContent=error.message;}
+    try{await loadDraft({resumeLocal:true});}catch(error){loadError=error.message;$('cloud-status').textContent=loadError;}
    }else if(hasDraftChanges()){
     $('cloud-status').textContent='Lehel on enne sisselogimist tehtud muudatusi. Serveri mustandi saad avada pärast kinnitamist.';
    }else{
-    try{await loadDraft();}catch(error){$('cloud-status').textContent='Tunniplaani ei õnnestunud avada. '+error.message;}
+    try{await loadDraft();}catch(error){loadError='Muudatusi ei saa salvestada. '+error.message;$('cloud-status').textContent=loadError;}
    }
    loginStatus.textContent='Sisse logitud.';
   }finally{if(authenticated)$('cloud-password').value='';}
@@ -509,6 +527,6 @@ function saveDraft(){
   }finally{saving=false;}
  });
 }
-$('draft-retry').onclick=saveDraft;
-$('cloud-logout').onclick=()=>cloudAction(async()=>{try{await cloud.logout();}finally{connected=false;revision=null;$('login-status').textContent='Välja logitud.';clearPendingImport();$('cloud-status').textContent='Välja logitud. Lehe kohalik mustand jääb alles kuni värskendamiseni.';}});
+$('draft-retry').onclick=()=>loadError?$('cloud-load').click():saveDraft();
+$('cloud-logout').onclick=()=>cloudAction(async()=>{try{await cloud.logout();}finally{connected=false;revision=null;loadError=null;$('login-status').textContent='Välja logitud.';clearPendingImport();$('cloud-status').textContent='Välja logitud. Lehe kohalik mustand jääb alles kuni värskendamiseni.';}});
 cloudButtons();

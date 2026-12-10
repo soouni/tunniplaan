@@ -18,7 +18,7 @@ export function createCloud(fetcher=globalThis.fetch){
   }
   if(path==='/auth/v1/token?grant_type=password'&&[400,401].includes(r.status))throw Error('Sisselogimine ebaõnnestus. Kontrolli e-posti aadressi ja parooli.');
   if(!r.ok)throw Error(r.status===401?'Sisselogimine ebaõnnestus või aegus.':'Serveri päring ebaõnnestus ('+r.status+').');
-  return r.status===204?null:r.json();
+  return r.status===204||prefer?.includes('return=minimal')?null:r.json();
  }
  return {
   async recover(email, redirect){
@@ -40,7 +40,13 @@ export function createCloud(fetcher=globalThis.fetch){
   async publications(){return request('/rest/v1/schedule_publications?select=version_id');},
   async createVersion(v){const rows=await request('/rest/v1/schedule_versions',{method:'POST',prefer:'return=representation',body:{name:v.name,effective_from:v.effectiveFrom,data:v.data,events:v.data.events??[]}});return rows[0];},
   async publish(v){return request('/rest/v1/schedule_publications',{method:'POST',prefer:'return=representation',body:{version_id:v.id,name:v.name,effective_from:v.effectiveFrom,data:v.data,events:v.data.events??[]}});},
-  async load(){const rows=await request('/rest/v1/schedule_drafts?id=eq.'+id+'&select=*');if(rows.length!==1)throw Error('Mustand puudub või ligipääs keelatud.');return rows[0];},
+  async load(){const rows=await request('/rest/v1/schedule_drafts?id=eq.'+id+'&select=*');return rows[0]??null;},
+  async initializeDraft(data,events){
+   await request('/rest/v1/schedule_drafts?on_conflict=id',{
+    method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',
+    body:{id,name:'Halliste tunniplaan',data,events}
+   });
+  },
   async save(data,events,revision){
    if(!Number.isSafeInteger(revision)||revision<1)throw Error('Vigane versiooninumber.');
    const rows=await request('/rest/v1/schedule_drafts?id=eq.'+id+'&revision=eq.'+revision,{method:'PATCH',prefer:'return=representation',body:{data,events,revision:revision+1,updated_at:new Date().toISOString()}});
