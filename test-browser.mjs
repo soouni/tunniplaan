@@ -129,10 +129,6 @@ try {
   await adminPage.waitForFunction(()=>document.querySelector('#import-apply').disabled);
   assert.equal(await adminPage.locator('#import-file').inputValue(),'');
   assert.equal(await adminPage.locator('#draft-grid').getByText('Rakendamata import').count(),0);
-  for(const name of ['Esmaspäev','Teisipäev','Kolmapäev','Neljapäev','Reede']){
-    await adminPage.getByRole('button',{name,exact:true}).click();
-    await adminPage.locator('#checked').check();
-  }
   await adminPage.getByText('Avaliku tunniplaani uuendamine',{exact:true}).click();
   await adminPage.getByText('Muudatused on serverisse salvestatud.',{exact:true}).waitFor();
   await adminPage.locator('#version-name').fill('Testversioon');
