@@ -119,7 +119,7 @@ try {
   await scheduleLink.click();
   // Loading a server draft must discard a staged import, without applying it.
   assert.equal(await adminPage.locator('#import-section').evaluate(details=>details.open),false);
-  await adminPage.locator('#import-section summary').click();
+  await adminPage.locator('#import-section > summary').click();
   await adminPage.locator('#import-file').setInputFiles({
     name:'kontroll.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({lessons:[{...seed.lessons[0],subject:'Rakendamata import'}]}))
