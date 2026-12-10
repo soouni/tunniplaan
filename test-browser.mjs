@@ -101,8 +101,10 @@ try {
   await adminPage.locator('#preview-class').selectOption('lok-5');
   assert.match(await adminPage.locator('#week-preview').textContent(),/Muudetud LÕK-tund/);
   await adminPage.locator('#draft-note').fill('Kontrollitud märkus');
+  assert.match(await adminPage.locator('#draft-state').textContent(),/Salvestamata/);
   await adminPage.locator('#cloud-save').click();
   await adminPage.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('rev 2'));
+  assert.match(await adminPage.locator('#draft-state').textContent(),/serverisse salvestatud/);
   assert.deepEqual(draft.data.rooms,['Muusikaklass']);
   assert.equal(draft.data.extraNote,'Kontrollitud märkus');
   draft={...draft,revision:3};
@@ -232,6 +234,25 @@ try {
       assert.equal(await lessonText.evaluate(node=>getComputedStyle(node).zIndex),'5');
     };
     await checkClock();
+    await page.getByRole('button',{name:'Nädal',exact:true}).click();
+    assert.equal(await page.locator('#class').inputValue(),'all');
+    await page.getByRole('button',{name:'Päev',exact:true}).click();
+    assert.equal(await page.locator('#class').inputValue(),'all');
+    await page.route('**/rest/v1/schedule_publications?*',route=>route.fulfill({status:503}));
+    await page.locator('#date').fill('2026-12-03');
+    const retry=page.getByRole('button',{name:'Proovi uuesti'});
+    await retry.waitFor();
+    assert.equal(await page.locator('#subtitle').textContent(),'2026-12-01');
+    assert.ok(await page.locator('#table tr[data-lesson]').count());
+    await page.unroute('**/rest/v1/schedule_publications?*');
+    await page.route('**/rest/v1/schedule_publications?*',route=>{
+      const date=new URL(route.request().url()).searchParams.get('effective_from').slice(4);
+      return route.fulfill({json:date>='2026-12-02'?[{name:'Uus nädal',data:changed,events:[]}]:[]});
+    });
+    await retry.click();
+    await page.waitForFunction(()=>document.querySelector('#subtitle').textContent==='2026-12-03');
+    await page.locator('#date').fill('2026-12-01');
+    await page.waitForFunction(()=>document.querySelector('#subtitle').textContent==='2026-12-01');
     await page.locator('#table tr[data-lesson="3"]').scrollIntoViewIfNeeded();
     await page.screenshot({path:'screenshots/kell-'+width+'.png'});
     await page.locator('#week').click();

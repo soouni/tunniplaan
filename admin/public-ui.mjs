@@ -19,10 +19,12 @@ function options(id,all,values){
   el.replaceChildren(new Option(all,'all'),...values.map(([value,label])=>new Option(label,value)));
   if([...el.options].some(o=>o.value===previous))el.value=previous;
 }
+let loading=false, failed=false;
 async function load(){
   const date=$('date').value, request=++serial;
-  $('table').replaceChildren();$('now-line').hidden=true;week=[];selected=null;
   if(!date)return;
+  loading=true;failed=false;
+  $('retry-load').hidden=true;
   $('status').textContent='Laadin avaldatud tunniplaani…';
   try {
     const dates=eventsForWeek([],date).map(d=>d.date);
@@ -32,10 +34,17 @@ async function load(){
       return [day,{date:day,data,events,active:events.filter(e=>e.start<=day&&e.end>=day),name:row?.name??seed.title,published:Boolean(row),palette:new Map(data.teachers.map(t=>[t.name,t.color]))}];
     }));
     if(request!==serial)return;
+    loading=false;
     const versions=new Map(entries);
     week=dates.map(day=>versions.get(day));selected=versions.get(date);
     redraw();
-  } catch(error){if(request===serial)$('status').textContent=error.message;}
+  } catch {
+    if(request!==serial)return;
+    loading=false;failed=true;
+    $('status').textContent='Valitud kuupäeva tunniplaani laadimine ebaõnnestus.'+
+      (selected?' Allpool on varem laaditud tunniplaan.':'');
+    $('retry-load').hidden=false;
+  }
 }
 function tableHeading(text,scope){
   const heading=node('th',text);
@@ -48,14 +57,15 @@ function redraw(){
   const sources=mode==='week'?week:[selected];
   const classes=[...new Set(sources.flatMap(d=>d.data.classes))].sort((a,b)=>a-b);
   const teachers=[...new Set(sources.flatMap(d=>d.data.teachers.map(t=>t.name)))].sort((a,b)=>a.localeCompare(b,'et'));
-  options('class','Kõik klassid',[...classes.map(c=>[c,c+'. klass']),[lokKey,lokLabel]]);
+  options('class',mode==='week'&&$('teacher').value==='all'&&classes.length?'Kõik klassid · nädalas '+classes[0]+'. klass':'Kõik klassid',[...classes.map(c=>[c,c+'. klass']),[lokKey,lokLabel]]);
   if(openLok){$('class').value=lokKey;openLok=false;}
   const lok=$('class').value===lokKey;
   options('teacher','Kõik õpetajad',teachers.map(t=>[t,t]));
-  if(mode==='week'&&$('class').value==='all'&&$('teacher').value==='all')$('class').value=String(classes[0]);
+
   $('teacher').disabled=lok;
   if(lok)$('teacher').value='all';
-  const grade=lok?5:Number($('class').value), teacher=$('teacher').value;
+  const teacher=$('teacher').value;
+  const grade=lok?5:Number($('class').value)||(mode==='week'&&teacher==='all'?classes[0]:0);
   const restoreDayFocus=$('days').contains(document.activeElement);
   $('days').replaceChildren(...week.map((d,i)=>{
     const button=node('button',names[i][0]);
@@ -70,7 +80,7 @@ function redraw(){
   $('title').textContent=(mode==='week'?'Nädal':names[weekday]??'Nädalavahetus')+' · '+(lok?lokLabel:grade?grade+'. klass':'Kõik klassid');
   $('subtitle').textContent=mode==='week'?week[0].date+' – '+week[4].date:selected.date;
   $('plan-name').textContent=selected.name;
-  $('status').textContent=[selected.published?'Avaldatud tunniplaan':'Algne tunniplaan',...selected.active.map(e=>e.name)].join(' · ');
+  if(!loading&&!failed)$('status').textContent=[selected.published?'Avaldatud tunniplaan':'Algne tunniplaan',...selected.active.map(e=>e.name)].join(' · ');
   $('extra').textContent=lok?'':selected.data.extraNote??'';
   $('source-pdf').hidden=lok||selected.published;$('source-pdf').href=pdf;
   $('source-note').textContent=selected.published?selected.name:'Alus: '+original.sourceName;
@@ -144,7 +154,8 @@ function tick(){
   }
 }
 $('date').onchange=load;
-$('class').onchange=()=>{if($('class').value==='all'&&$('teacher').value==='all')mode='day';redraw();};
+$('retry-load').onclick=load;
+$('class').onchange=redraw;
 $('teacher').onchange=redraw;
 for(const view of ['day','week'])$(view).onclick=()=>{mode=view;redraw();};
 $('today').onclick=()=>{$('date').value=tallinn.format(new Date());load();};

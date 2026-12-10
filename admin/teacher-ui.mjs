@@ -15,13 +15,13 @@ const versions=[];
 const $=id=>document.getElementById(id);
 let state=null,editing=null;
 const form=$('teacher-form'), submit=form.querySelector('[type=submit]');
-const renderRooms=bindRooms(()=>state,rooms=>{state={...state,rooms};});
+const renderRooms=bindRooms(()=>state,rooms=>{state={...state,rooms};updateDraftState();});
 const renderClasses=bindClasses(()=>state,next=>{state=next;initLessons();render();});
 $('add-teacher').onclick=()=>{reset();$('teacher-dialog').showModal();$('name').focus();};
 function reset(){$('teacher-dialog').close();editing=null;form.reset();$('form-title').textContent='Lisa õpetaja';$('error').textContent='';}
 const metadataFields=[['draft-title','title'],['draft-note','extraNote']];
 for(const [id,key] of metadataFields){
- $(id).oninput=()=>{if(state)state={...state,[key]:$(id).value};};
+ $(id).oninput=()=>{if(state){state={...state,[key]:$(id).value};updateDraftState();}};
 }
 function returnLessonEditor(){
  const editor=$('lesson-editor');
@@ -38,6 +38,7 @@ function openTeacherEditor(teacher, field){
  $(field).focus();
 }
 function render(){
+ updateDraftState();
  for(const [id,key] of metadataFields)$(id).value=state[key]??'';
  renderCatalog();
  renderLessons();
@@ -161,7 +162,7 @@ function renderLessons(){
  renderLokEditor($('lok-grid'),state.lokLessons,dayNumber,lesson=>{
   const others=state.lokLessons.filter(l=>l.day!==lesson.day||l.period!==lesson.period);
   state={...state,lokLessons:lesson.subject?[...others,lesson]:others};
-  renderDayReview();renderPreview();
+  updateDraftState();renderDayReview();renderPreview();
  });
 
  const selected=new Set([...$('lesson-teachers').selectedOptions].map(o=>o.value));
@@ -218,7 +219,7 @@ $('lesson-form').onsubmit=e=>{e.preventDefault();if(!state)return;try{const less
 function renderVersions(){
  options('preview-version',[['','Praegune mustand'],['date','Kuupäevapõhine mustandi eelvaade'],...versions.map((v,i)=>[String(i),v.name])]);
  const list=$('version-list');list.replaceChildren();
- versions.forEach((v,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=v.name+' · Kehtib alates '+v.effectiveFrom+' · '+new Date(v.createdAt).toLocaleString('et-EE');const b=document.createElement('button');b.textContent='Taasta mustandiks';b.onclick=()=>{if(!confirm('Asenda praegune mustand selle versiooniga?'))return;state=withLok(restore(v));clearPendingImport();reviewedDays.clear();restoreEvents(state.events??[]);reset();initLessons();resetLesson();render();$('version-status').textContent='Mustand taastatud.';};const pub=document.createElement('button');pub.textContent=v.status==='published'?'Avaldatud':'Avalda';pub.disabled=!v.id||v.status==='published';pub.onclick=()=>cloudAction(async()=>{if(!connected||!confirm('Avalda versioon '+v.name+' alates '+v.effectiveFrom+'?'))return;await cloud.publish(v);await loadVersions();renderVersions();$('cloud-status').textContent='Versioon avaldatud.';});row.append(label,b,pub);list.append(row);});
+ versions.forEach((v,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.className='name';label.textContent=v.name+' · Kehtib alates '+v.effectiveFrom+' · '+new Date(v.createdAt).toLocaleString('et-EE');const b=document.createElement('button');b.textContent='Taasta mustandiks';b.onclick=()=>{if(!confirm('Asenda praegune mustand selle versiooniga?'))return;state=withLok(restore(v));clearPendingImport();reviewedDays.clear();restoreEvents(state.events??[]);reset();initLessons();resetLesson();render();$('version-status').textContent='Mustand taastatud.';};const pub=document.createElement('button');pub.textContent=v.status==='published'?'Avaldatud':'Avalda';pub.disabled=!v.id||v.status==='published';pub.onclick=()=>cloudAction(async()=>{if(!connected||!confirm('Avalda versioon '+v.name+' alates '+v.effectiveFrom+'?'))return;await cloud.publish(v);await loadVersions();renderVersions();$('publish-status').textContent='Avaldatud: '+v.name+' · kehtib alates '+v.effectiveFrom+'.';},'publish-status');row.append(label,b,pub);list.append(row);});
  renderPreview();
 }
 function renderPreview(){
@@ -256,6 +257,7 @@ $('import-file').onchange=async()=>{const serial=++importSerial;pendingImport=nu
 $('import-apply').onclick=()=>{if(!pendingImport||!state)return;try{const result=prepareImport(state,pendingImport);if(!confirm('Asenda kõik mustandi tunnid?'))return;state=result.data;reviewedDays.clear();clearPendingImport();reset();initLessons();resetLesson();render();$('import-status').textContent='Import tehtud ainult mustandisse.';}catch(e){$('import-status').textContent=e.message;}};
 function draftSignature(){return JSON.stringify([state,getEvents()]);}
 let savedDraft=null;
+let revision=null,connected=false,busy=false;
 window.addEventListener('beforeunload',event=>{
  if(savedDraft!==null&&draftSignature()!==savedDraft){event.preventDefault();event.returnValue='';}
 });
@@ -263,11 +265,19 @@ try{const response=await fetch('./seed.json');if(!response.ok)throw new Error('H
 
 const {createCloud}=await import('./cloud.mjs');
 const cloud=createCloud();
-let revision=null,connected=false,busy=false;
-function cloudButtons(){$('account').textContent=connected?'Minu konto':'Logi sisse';for(const id of ['cloud-load','cloud-logout'])$(id).disabled=busy||!connected;$('cloud-save').disabled=busy||!connected||revision===null;$('cloud-login').querySelector('button').disabled=busy||connected;}
+function updateDraftState(){
+ const dirty=savedDraft!==null&&draftSignature()!==savedDraft;
+ const loaded=state&&revision!==null;
+ const message=dirty?'Salvestamata muudatused.':loaded?'Mustand on serverisse salvestatud.':'Avatud on algandmed.';
+ const guidance=loaded?'':connected?' Laadi serveri mustand enne muutmist.':' Logi sisse ja laadi serveri mustand enne muutmist.';
+ $('draft-state').textContent=message+guidance;
+ $('draft-action').textContent=loaded?(dirty?'Salvesta mustand':'Versioonid ja avaldamine'):connected?'Ava salvestamise vaade':'Logi sisse';
+}
+document.addEventListener('schedule-events-changed',updateDraftState);
+function cloudButtons(){updateDraftState();$('account').textContent=connected?'Minu konto':'Logi sisse';for(const id of ['cloud-load','cloud-logout'])$(id).disabled=busy||!connected;$('cloud-save').disabled=busy||!connected||revision===null;$('cloud-login').querySelector('button').disabled=busy||connected;}
 async function cloudAction(fn,statusId='cloud-status'){if(busy)return;busy=true;cloudButtons();try{await fn();}catch(e){$(statusId).textContent=e.message;}finally{busy=false;cloudButtons();}}
 $('cloud-login').onsubmit=e=>{e.preventDefault();cloudAction(async()=>{try{await cloud.login($('cloud-email').value,$('cloud-password').value);try{await loadVersions();}catch(e){await cloud.logout().catch(()=>{});throw e;}connected=true;if(state)renderVersions();$('cloud-status').textContent='Sisselogitud. Laadi serveri mustand enne salvestamist.';}finally{$('cloud-password').value='';}});};
-$('cloud-load').onclick=()=>cloudAction(async()=>{if(!confirm('Asenda lehe praegune mustand serveri andmetega?'))return;const before=draftSignature();
+$('cloud-load').onclick=()=>cloudAction(async()=>{if(draftSignature()!==savedDraft&&!confirm('Lehel on salvestamata muudatused. Kas asendada need serveri mustandiga?'))return;const before=draftSignature();
  const row=await cloud.load();
  if(before!==draftSignature())throw Error('Mustand muutus laadimise ajal. Kohalikud muudatused on alles.');
  state=withLok(row.data);revision=row.revision;clearPendingImport();reviewedDays.clear();restoreEvents(row.events??[]);savedDraft=draftSignature();reset();initLessons();resetLesson();render();$('cloud-status').textContent='Serveri mustand laaditud (rev '+revision+').';});
