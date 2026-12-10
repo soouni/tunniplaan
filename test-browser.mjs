@@ -106,7 +106,7 @@ try {
   await adminPage.getByRole('button',{name:'Salvesta muudatus'}).click();
   await scheduleLink.click();
   await adminPage.locator('#lok-editor summary').click();
-  const lokSubject=adminPage.getByRole('textbox',{name:'1. tund · Õppeaine',exact:true});
+  const lokSubject=adminPage.getByLabel('1. tund · Õppeaine',{exact:true});
   assert.equal(await lokSubject.inputValue(),'Inimeseõpetus');
   await lokSubject.fill('Muudetud LÕK-tund');
   await adminPage.locator('#preview-class').selectOption('lok-5');
