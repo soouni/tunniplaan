@@ -24,6 +24,7 @@ export function bindClasses(getState, commit) {
     const wrapper = document.createElement('label');
     wrapper.textContent = label;
     const select = document.createElement('select');
+    select.setAttribute('aria-label', label);
     const names = new Set(teachers.map(teacher => teacher.name));
     if (value) names.add(value);
     select.add(new Option('Määramata', ''));
