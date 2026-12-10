@@ -193,6 +193,7 @@ function setLessonGroup(id=''){
  const groups=[...(state.groups??[])].sort((a,b)=>a.name.localeCompare(b.name,'et'));
  options('lesson-group',[['','Tavaline tund'],...groups.map(group=>[group.id,group.name])]);
  $('lesson-group').value=groups.some(group=>group.id===id)?id:'';
+ $('lesson-group-help').hidden=groups.length>0;
 }
 $('lesson-group').onchange=()=>{
  const group=(state.groups??[]).find(item=>item.id===$('lesson-group').value);
@@ -205,7 +206,6 @@ function assignLessonGroup(lesson){
  const group=(state.groups??[]).find(item=>item.id===$('lesson-group').value);
  if(!group){delete lesson.groupId;return;}
  if(group.classes.length&&!group.classes.includes(lesson.class))throw Error('Valitud klass ei kuulu sellesse rühma.');
- if(group.days?.length&&!group.days.includes(lesson.day))throw Error('See rühm ei käi valitud nädalapäeval.');
  lesson.groupId=group.id;
 }
 function resetLesson(){returnLessonEditor();lessonEditing=null;$('lesson-swap').hidden=true;$('lesson-title').textContent='Lisa tund';$('lesson-class').value=$('filter-class').value||state.classes[0];$('lesson-day').value=$('filter-day').value;$('lesson-period').value='1';setLessonGroup();setLessonSubject('');$('lesson-review').checked=false;lessonTeachers=[];renderLessonTeachers();$('lesson-error').textContent='';}

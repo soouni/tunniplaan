@@ -171,13 +171,11 @@ try {
     await page.locator('#add-group').click();
     await page.getByLabel('Rühm',{exact:true}).fill('Kunstiring');
     await page.getByLabel('Õpetaja / juhendaja',{exact:true}).selectOption('Andres Savi');
-    await page.getByRole('checkbox',{name:'Kolmapäev',exact:true}).check();
-    await page.getByRole('checkbox',{name:'Neljapäev',exact:true}).check();
     await page.locator('#record-form button[type=submit]').click();
     await page.locator('#groups').getByText('Kunstiring').waitFor();
-    assert.match(await page.locator('#groups tr').filter({hasText:'Kunstiring'}).textContent(),/Kolmapäev, Neljapäev/);
     await page.getByRole('link',{name:'Tunniplaan',exact:true}).click();
     await page.locator('#draft-grid tbody tr').first().getByRole('button').first().click();
+    assert.equal(await page.locator('#lesson-group').inputValue(),'');
     await page.locator('#lesson-group').selectOption({label:'Kunstiring'});
     assert.equal(await page.locator('#lesson-subject-choice').inputValue(),'Kunstiring');
     await page.locator('#lesson-teacher-list').getByText('Andres Savi').waitFor();
