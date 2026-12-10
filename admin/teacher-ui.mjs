@@ -191,7 +191,7 @@ $('lesson-teacher-add').onclick=()=>{
 };
 function setLessonGroup(id=''){
  const groups=[...(state.groups??[])].sort((a,b)=>a.name.localeCompare(b.name,'et'));
- options('lesson-group',[['','Vali rühm või huviring'],...groups.map(group=>[group.id,group.name])]);
+ options('lesson-group',[['','Vali huviring'],...groups.map(group=>[group.id,group.name])]);
  $('lesson-group').value=groups.some(group=>group.id===id)?id:'';
  $('lesson-group').disabled=groups.length===0;
  $('lesson-group-help').hidden=groups.length>0;
@@ -206,7 +206,7 @@ $('lesson-group').onchange=()=>{
 function assignLessonGroup(lesson){
  const group=(state.groups??[]).find(item=>item.id===$('lesson-group').value);
  if(!group){delete lesson.groupId;return;}
- if(group.classes.length&&!group.classes.includes(lesson.class))throw Error('Valitud klass ei kuulu sellesse rühma.');
+ if(group.classes.length&&!group.classes.includes(lesson.class))throw Error('Valitud klass ei osale selles huviringis.');
  lesson.groupId=group.id;
 }
 function deleteLesson(index){

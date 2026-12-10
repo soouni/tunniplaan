@@ -2,7 +2,8 @@ const pages = {
   tunniplaan: ['Tunniplaan', ''],
   ained: ['Õppeained', ''],
   opetajad: ['Õpetajad', 'Õpetajate nimekirja kasutatakse tundide lisamisel ja konfliktide kontrollis.'],
-  klassid: ['Klassid ja rühmad', 'Tunniplaani klassid ning nendega seotud õpperühmad ja huviringid.'],
+  klassid: ['Klassid', ''],
+  huviringid: ['Huviringid', 'Siin saad määrata ringi juhendaja ja osalevad klassid.'],
   ruumid: ['Ruumid', ''],
   sundmused: ['Sündmused', '']
 };

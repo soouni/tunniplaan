@@ -150,9 +150,9 @@ try {
   assert.equal(publication.data.rooms,undefined);
   assert.equal(publication.data.extraNote,'Kontrollitud märkus');
   // A fresh tab must recover the lesson from the server, without local storage.
-  await adminPage.getByRole('link',{name:'Klassid ja rühmad',exact:true}).click();
+  await adminPage.getByRole('link',{name:'Huviringid',exact:true}).click();
   await adminPage.locator('#add-group').click();
-  await adminPage.getByLabel('Rühm',{exact:true}).fill('robi');
+  await adminPage.getByLabel('Huviringi nimi',{exact:true}).fill('robi');
   await adminPage.getByLabel('Õpetaja / juhendaja',{exact:true}).selectOption('Endel Purju');
   await adminPage.locator('#record-fields select[multiple]').selectOption('6');
   await adminPage.locator('#record-form').getByRole('button',{name:'Salvesta',exact:true}).click();
@@ -194,11 +194,12 @@ try {
     await page.goto(url+'/admin/');
     await page.locator('#teachers tr').first().waitFor();
     await page.screenshot({path:'screenshots/opetajad-'+width+'.png'});
-    await page.getByRole('link',{name:'Klassid ja rühmad'}).click();
+    await page.getByRole('link',{name:'Klassid',exact:true}).click();
     await page.locator('#classes tr').first().waitFor();
     await page.screenshot({path:'screenshots/klassid-'+width+'.png'});
+    await page.getByRole('link',{name:'Huviringid',exact:true}).click();
     await page.locator('#add-group').click();
-    await page.getByLabel('Rühm',{exact:true}).fill('Kunstiring');
+    await page.getByLabel('Huviringi nimi',{exact:true}).fill('Kunstiring');
     await page.getByLabel('Õpetaja / juhendaja',{exact:true}).selectOption('Andres Savi');
     await page.locator('#record-form button[type=submit]').click();
     await page.locator('#groups').getByText('Kunstiring').waitFor();

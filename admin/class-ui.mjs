@@ -40,14 +40,14 @@ export function bindClasses(getState, commit) {
     const state = getState();
     if (!state) return;
     byId('record-fields').replaceChildren();
-    form.querySelector('h2').textContent = group ? (key == null ? 'Lisa rühm' : 'Muuda rühma') : (key == null ? 'Lisa klass' : 'Muuda klassi');
+    form.querySelector('h2').textContent = group ? (key == null ? 'Lisa huviring' : 'Muuda huviringi') : (key == null ? 'Lisa klass' : 'Muuda klassi');
     if (group) {
       const groups = state.groups ?? [], item = groups.find(g => g.id === key);
-      const name = field('Rühm','text',item?.name), teacher = teacherField('Õpetaja / juhendaja',item?.teacher,state.teachers);
+      const name = field('Huviringi nimi','text',item?.name), teacher = teacherField('Õpetaja / juhendaja',item?.teacher,state.teachers);
       const grades = field('Klassid',null,item?.classes ?? [],state.classes);
       name.required = true;
       save = () => {
-        if (!name.value.trim()) throw Error('Sisesta rühma nimi.');
+        if (!name.value.trim()) throw Error('Sisesta huviringi nimi.');
         const data = {...item,id:key ?? crypto.randomUUID(), name:name.value.trim(), teacher:teacher.value.trim(), classes:Array.from(grades.selectedOptions,o=>Number(o.value))};
         return {...state, groups:item ? groups.map(g => g.id === key ? data : g) : [...groups,data]};
       };
@@ -92,7 +92,7 @@ export function bindClasses(getState, commit) {
       });
     }
     for (const g of state.groups ?? []) row('groups',[g.name,g.teacher || '—',g.classes.join(', ') || '—'],()=>edit(true,g.id),()=>{
-      if (confirm('Kustuta rühm '+g.name+'?')) commit({...state,groups:state.groups.filter(item=>item.id!==g.id)});
+      if (confirm('Kustuta huviring '+g.name+'?')) commit({...state,groups:state.groups.filter(item=>item.id!==g.id)});
     });
   };
 }
