@@ -1,4 +1,5 @@
-import fs from 'node:fs';import {build} from 'esbuild';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';import {build} from 'esbuild';
 const workerText={name:'worker-text',setup(b){b.onLoad({filter:/pdf\.worker\.min\.mjs$/},args=>({contents:fs.readFileSync(args.path,'utf8'),loader:'text'}))}};
 await build({entryPoints:['export.mjs'],outfile:'export-built.mjs',bundle:true,platform:'node',format:'esm',loader:{'.html':'text'}});
 const {exportHTML}=await import('./export-built.mjs?build='+Date.now());
@@ -12,7 +13,15 @@ console.log('Built index.html and uuenda.html (all code bundled, no CDN).');
 fs.copyFileSync('base.css','dist/base.css');
 fs.cpSync('admin','dist/admin',{recursive:true,filter:p=>!p.endsWith('.test.mjs')});
 // The integrated editor is the administrator entry point. Keep the original offline editor available separately.
-fs.copyFileSync('admin/mustandid.html','dist/admin/index.html');
+const classEditorHash=createHash('sha256').update(fs.readFileSync('admin/class-ui.mjs')).digest('hex').slice(0,12);
+const adminEditor=fs.readFileSync('admin/teacher-ui.mjs','utf8')
+  .replace('./class-ui.mjs', './class-ui.mjs?v='+classEditorHash);
+const adminEditorHash=createHash('sha256').update(adminEditor).digest('hex').slice(0,12);
+fs.writeFileSync('dist/admin/teacher-ui.mjs',adminEditor);
+const adminPage=fs.readFileSync('admin/mustandid.html','utf8')
+  .replace('./teacher-ui.mjs', './teacher-ui.mjs?v='+adminEditorHash);
+fs.writeFileSync('dist/admin/index.html',adminPage);
+fs.writeFileSync('dist/admin/mustandid.html',adminPage);
 await build({entryPoints:['admin/pdf-reader.mjs'],outfile:'dist/admin/pdf-reader-built.mjs',bundle:true,minify:true,format:'esm',target:'es2022',platform:'browser',plugins:[workerText],external:['node:*'],legalComments:'inline'});
 
 // Preserve the maintained teacher-coloured public timetable, not the legacy export template.
