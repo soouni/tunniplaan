@@ -154,7 +154,7 @@ try {
   await adminPage.locator('#add-group').click();
   await adminPage.getByLabel('Huviringi nimi',{exact:true}).fill('robi');
   await adminPage.getByLabel('Õpetaja / juhendaja',{exact:true}).selectOption('Endel Purju');
-  await adminPage.locator('#record-fields select[multiple]').selectOption('6');
+  await adminPage.locator('#record-fields select[multiple]').selectOption(['6','7']);
   await adminPage.locator('#record-form').getByRole('button',{name:'Salvesta',exact:true}).click();
   await adminPage.getByText('Muudatused on serverisse salvestatud.',{exact:true}).waitFor();
   await scheduleLink.click();
@@ -166,6 +166,7 @@ try {
   await adminPage.getByText('Muudatused on salvestatud ja avalik tunniplaan uuendatud.',{exact:true}).waitFor();
   assert.ok(draft.data.lessons.some(lesson=>lesson.class===6&&lesson.day===1&&lesson.period===8&&lesson.subject==='robi'));
   assert.ok(publication.data.lessons.some(lesson=>lesson.class===6&&lesson.day===1&&lesson.period===8&&lesson.subject==='robi'));
+  assert.ok(draft.data.lessons.some(lesson=>lesson.class===7&&lesson.day===1&&lesson.period===8&&lesson.subject==='robi'));
   const freshAdmin=await browser.newPage();
   await freshAdmin.route('https://vmfenaobchwqmzkvjbaz.supabase.co/**',mockAdminServer);
   await freshAdmin.goto(url+'/admin/#tunniplaan');
@@ -175,6 +176,8 @@ try {
   await freshAdmin.getByRole('button',{name:'Logi sisse',exact:true}).click();
   await freshAdmin.getByText('Sisse logitud.',{exact:true}).waitFor();
   await freshAdmin.locator('#filter-class').selectOption('6');
+  await freshAdmin.locator('#draft-grid').getByText('robi',{exact:true}).waitFor();
+  await freshAdmin.locator('#filter-class').selectOption('7');
   await freshAdmin.locator('#draft-grid').getByText('robi',{exact:true}).waitFor();
   await freshAdmin.close();
   await adminPage.close();

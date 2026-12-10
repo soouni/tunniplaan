@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectLessons,editLesson,removeLesson} from './lesson-model.mjs';
+import {inspectLessons,editLesson,removeLesson,addGroupLesson} from './lesson-model.mjs';
 const lesson={day:1,period:1,class:1,subject:'Math',teachers:['A']};
 const data={teachers:[{name:'A'}],classes:[1,2],lessons:[lesson]};
 test('valid schedule',()=>assert.deepEqual(inspectLessons(data),[]));
@@ -10,3 +10,13 @@ test('invalid period rejected',()=>assert.throws(()=>editLesson(data,0,{...lesso
 test('possible combined class flagged',()=>assert.equal(editLesson(data,1,{...lesson,class:2}).issues[0].type,'possible-teacher-overlap'));
 test('unknown teacher flagged',()=>assert.equal(editLesson(data,0,{...lesson,teachers:['B']}).issues[0].type,'unknown-teacher'));
 test('remove immutable',()=>{assert.equal(removeLesson(data,0).lessons.length,0);assert.equal(data.lessons.length,1)});
+
+test('a shared club lesson is added to all its classes without a teacher overlap',()=>{
+ const next=addGroupLesson(data,{...lesson,period:2},{id:'club',classes:[1,2]});
+ assert.deepEqual(next.lessons.slice(1).map(l=>l.class),[1,2]);
+ assert.deepEqual(inspectLessons(next),[]);
+});
+test('a blocked class prevents adding the club to any class',()=>{
+ assert.throws(()=>addGroupLesson(data,lesson,{id:'club',classes:[2,1]}),/hõivatud.*1/);
+ assert.equal(data.lessons.length,1);
+});

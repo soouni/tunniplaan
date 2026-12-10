@@ -158,3 +158,9 @@ dialog{max-width:min(95vw,520px);border:1px solid #cad7e0;border-radius:12px;col
   border: 1px solid #d5a5a5;
   background: #fff;
 }
+
+#lesson-group-scope:not(:empty) {
+  display: block;
+  max-width: 24rem;
+  margin-top: 5px;
+}

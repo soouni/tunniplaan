@@ -18,7 +18,11 @@ export function inspectLessons(data) {
     }
   }
   for (const [key,indices] of staff) {
-    if (new Set(indices.map(i=>data.lessons[i].class)).size > 1)
+    const assignments = new Set(indices.map(i=>{
+      const lesson=data.lessons[i];
+      return lesson.groupId ? 'group:'+lesson.groupId : 'class:'+lesson.class;
+    }));
+    if (assignments.size > 1 && new Set(indices.map(i=>data.lessons[i].class)).size > 1)
       issues.push({type:'possible-teacher-overlap',name:JSON.parse(key)[2],indices});
   }
   return issues;
@@ -30,6 +34,19 @@ export function editLesson(data, index, lesson) {
   const issues = inspectLessons(next);
   if (issues.some(i=>i.type==='invalid' && i.index===index || i.type==='duplicate-slot' && i.indices.includes(index))) throw new Error('Invalid or occupied slot');
   return {data:next,issues};
+}
+export function addGroupLesson(data, lesson, group) {
+  const classes = [...new Set(group.classes.length ? group.classes : [lesson.class])];
+  const occupied = classes.filter(grade=>data.lessons.some(existing=>
+    existing.class===grade && existing.day===lesson.day && existing.period===lesson.period));
+  if (occupied.length) {
+    throw Error('Tunnilahter on hõivatud järgmistes klassides: '+occupied.join(', ')+'. Vali teine tund.');
+  }
+  let next = data;
+  for (const grade of classes) {
+    next = editLesson(next,next.lessons.length,{...lesson,class:grade,groupId:group.id}).data;
+  }
+  return next;
 }
 export function removeLesson(data,index) {
   if (!Number.isInteger(index) || index < 0 || index >= data.lessons.length) throw new RangeError('Invalid lesson index');
